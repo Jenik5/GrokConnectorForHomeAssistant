@@ -13,6 +13,7 @@ from .diagnostics import emit
 from .gateway import Gateway
 from .i18n import choose_language, load_catalogs
 from .policy import Policy
+from .responses import script_response
 from .security import OAuthAuthority
 
 
@@ -22,8 +23,9 @@ class Runtime:
         self.active, self.token_lock, self.limits = True, asyncio.Lock(), {}
         self.accepting = True
         self.configuration_lock = asyncio.Lock()
-        self.authority = OAuthAuthority(entry.data['public_url'], saved)
         settings = entry.options or entry.data
+        self.authority = OAuthAuthority(entry.data['public_url'], saved,
+                                        grok_bot=settings.get('grok_bot') is True)
         self.policy = Policy.from_dict(settings)
         self.language = choose_language(settings.get('language',hass.config.language),catalogs)
         self.scripts = {}
@@ -37,7 +39,9 @@ class Runtime:
             return state.attributes.get(attribute) if state else None
 
         async def run_action(action_id):
-            await self.scripts[action_id].async_run(context=Context())
+            script = self.scripts[action_id]
+            result = await script.async_run(context=Context())
+            return script_response(result, script.sequence)
 
         self.gateway = Gateway(read_state,run_action,self.policy,catalogs,self.language,
             name_reader=lambda entity:read_attribute(entity,'friendly_name') or entity,
@@ -96,6 +100,7 @@ class Runtime:
         # Administrators may opt in to keeping existing grants across policy
         # changes; by default any change revokes access and requires pairing.
         preserve_access = settings.get('preserve_access') is True
+        grok_bot = settings.get('grok_bot') is True
         if policy != self.policy:
             scripts = await self.make_scripts(policy)
             # Consent cannot start or finish against the old policy during the
@@ -104,6 +109,7 @@ class Runtime:
             adopted = False
             try:
                 async with self.token_lock:
+                    self.authority.set_grok_bot(grok_bot)
                     if preserve_access:
                         # A pending consent/code described the old permissions.
                         # Only already-issued grants inherit the updated policy.
@@ -122,6 +128,17 @@ class Runtime:
             finally:
                 if not adopted:
                     await asyncio.gather(*(script.async_unload() for script in scripts.values()))
+                self.accepting = self.active
+        elif grok_bot != self.authority.grok_bot:
+            self.accepting = False
+            try:
+                async with self.token_lock:
+                    self.authority.set_grok_bot(grok_bot)
+                    await self.save()
+                await self.stop_actions()
+                async with self.gateway.lock:
+                    self.gateway.clear()
+            finally:
                 self.accepting = self.active
         self.language = self.gateway.language = language
 

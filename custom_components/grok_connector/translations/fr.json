@@ -36,7 +36,8 @@
           "language": "Langue des outils MCP",
           "access": "Conserver l’accès après les modifications",
           "pair": "Code d’association",
-          "revoke": "Révoquer l’accès de Grok"
+          "revoke": "Révoquer l’accès de Grok",
+          "bot": "Grok Bot"
         }
       },
       "entities": {
@@ -71,6 +72,13 @@
       "revoke": {
         "title": "Révoquer l’accès de Grok",
         "description": "Confirmez pour invalider tous les jetons d’accès, les jetons de renouvellement et les associations en attente de ce connecteur. Une nouvelle connexion nécessite un nouveau code d’association."
+      },
+      "bot": {
+        "title": "Grok Bot",
+        "description": "Autorise les adresses de retour Cursor vérifiées utilisées par Grok Bot. Désactivé par défaut ; les entités et actions sélectionnées restent inchangées. La désactivation déconnecte les clients enregistrés avec ces adresses.",
+        "data": {
+          "grok_bot": "Autoriser Grok Bot"
+        }
       }
     },
     "error": {

@@ -36,7 +36,8 @@
           "language": "Idioma de las herramientas MCP",
           "access": "Mantener el acceso tras los cambios",
           "pair": "Código de vinculación",
-          "revoke": "Revocar el acceso de Grok"
+          "revoke": "Revocar el acceso de Grok",
+          "bot": "Grok Bot"
         }
       },
       "entities": {
@@ -71,6 +72,13 @@
       "revoke": {
         "title": "Revocar el acceso de Grok",
         "description": "Confirma para invalidar todos los tokens de acceso, los tokens de actualización y las vinculaciones pendientes de este conector. Una nueva conexión necesitará un nuevo código de vinculación."
+      },
+      "bot": {
+        "title": "Grok Bot",
+        "description": "Permite las direcciones de retorno verificadas de Cursor utilizadas por Grok Bot. Desactivado de forma predeterminada; las entidades y acciones seleccionadas no cambian. Al desactivarlo se desconectan los clientes registrados con estas direcciones.",
+        "data": {
+          "grok_bot": "Permitir Grok Bot"
+        }
       }
     },
     "error": {

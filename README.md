@@ -9,7 +9,7 @@
 
 ![Connector icon](custom_components/grok_connector/brand/icon.png)
 
-The latest stable release is **2026.11.13.1**. It fixes Home Assistant's startup warnings about reading the pairing-page logo on the event loop. See the [release notes](https://github.com/Jenik5/GrokConnectorForHomeAssistant/releases/tag/2026.11.13.1).
+The latest stable release is **2026.11.29.1**. It adds optional Grok Bot OAuth compatibility and returns configured script response data to Grok. See the [release notes](https://github.com/Jenik5/GrokConnectorForHomeAssistant/releases/tag/2026.11.29.1).
 
 A community MCP server for Grok, with independent OAuth credentials and an explicit choice of Home Assistant entities and actions. The first stable release is **2026.10.4.1**, based on the tested 0.1.0b7 connector. It includes the fix for request-ID collisions between separate Grok MCP sessions, such as turning a light on and then off. Action icons refresh immediately after saving
 the action editor. Both configuration lists use a scroll container from the start,
@@ -40,7 +40,7 @@ This is an independent integration, not the official Home Assistant MCP Server o
 Install the published release through HACS:
 
 1. In HACS, open **Custom repositories** and add `https://github.com/Jenik5/GrokConnectorForHomeAssistant` as an **Integration**.
-2. Download **2026.11.13.1** or a later stable release. Stable releases do not require beta versions to be enabled in HACS.
+2. Download **2026.11.29.1** or a later stable release. Stable releases do not require beta versions to be enabled in HACS.
 3. Restart Home Assistant to load the newly installed Python integration.
 4. Open **Settings → Devices & services → Add integration → Grok Connector**.
 5. Enter your public HTTPS origin, for example `https://your-instance.ui.nabu.casa` or `https://ha.example.org:8125`, and choose the MCP language. Enter only the origin, without credentials, a path, query or fragment.
@@ -99,6 +99,15 @@ Put longer workflows and their conditions in existing scripts or automations. Th
 
 The connector supports up to 64 reading entities and 64 named actions. Each sequence is limited to 100 top-level steps and 64 KiB of JSON configuration.
 
+## Script response data
+
+Configured actions can return Home Assistant script/service response data to Grok.
+For example, `action: script.example` with `response_variable: script_result`
+returns that script's response object, including fields such as `success`, `code`
+and `message`. Actions without response data keep their existing completion reply.
+See [script response examples and selection rules](docs/ACTION-RESPONSES.md), including
+explicit `stop` responses, multiple outputs and Home Assistant variable scopes.
+
 ## Pair Grok
 
 1. Open **Configure → Pairing code** in this integration. HA displays the exact MCP URL and a one-time code valid for ten minutes.
@@ -122,6 +131,12 @@ Use a hostname you control, publicly reachable by the Grok client, with a certif
 The integration checks URL syntax, not DNS resolution, certificate validity or public reachability. IP literals, localhost/single-label names, credentials and paths are rejected. A terminal slash and explicit port 443 are normalized; other ports remain part of the OAuth issuer, resource and allowed Origin. Use trusted applications on the same hostname, since browser cookies are scoped to a hostname rather than a port. Changing the configured origin invalidates the resource binding of existing grants and requires new pairing. Existing Nabu Casa configurations retain the same canonical origin and credentials. See the [security assessment](docs/SECURITY-ASSESSMENT-2026-10-05.md).
 
 Changing the reading list or any action, including its name/description or sequence, **revokes existing connector access** by default. Create a new pairing code and reconnect Grok. To keep existing grants instead, enable **Configure → Keep access after changes**: already-paired clients inherit the updated permissions, including newly added entities and actions, without pairing again. Removed entities and actions become unavailable. Active MCP sessions are invalidated; the client must initialize a new session to reload its tools. Unfinished authorizations, unredeemed authorization codes and unused pairing codes are canceled on policy changes even when existing grants are preserved. Changing only the language or an action icon preserves access either way. **Configure → Revoke Grok access** invalidates access/refresh tokens and pending authorization; approved OAuth client metadata remains available for reauthorization.
+
+## Grok Bot
+
+Enable **Configure → Grok Bot** only when using Grok Bot's Cursor-based OAuth
+client. It is off by default and does not expand the selected entities or actions.
+See [supported callbacks, registration lifetime and network requirements](docs/GROK-BOT.md).
 
 ## Languages
 

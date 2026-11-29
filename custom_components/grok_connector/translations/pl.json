@@ -36,7 +36,8 @@
           "language": "Język narzędzi MCP",
           "access": "Zachowaj dostęp po zmianach",
           "pair": "Kod parowania",
-          "revoke": "Cofnij dostęp Groka"
+          "revoke": "Cofnij dostęp Groka",
+          "bot": "Grok Bot"
         }
       },
       "entities": {
@@ -71,6 +72,13 @@
       "revoke": {
         "title": "Cofnij dostęp Groka",
         "description": "Potwierdzenie unieważnia wszystkie tokeny dostępu, tokeny odświeżania i trwające parowanie tego konektora. Nowe połączenie wymaga nowego kodu parowania."
+      },
+      "bot": {
+        "title": "Grok Bot",
+        "description": "Zezwala na zweryfikowane adresy zwrotne Cursor używane przez Grok Bot. Domyślnie wyłączone; wybrane encje i akcje pozostają bez zmian. Wyłączenie odłącza klientów zarejestrowanych z tymi adresami.",
+        "data": {
+          "grok_bot": "Zezwól na Grok Bot"
+        }
       }
     },
     "error": {

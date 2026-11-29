@@ -195,6 +195,25 @@ class MCPSessionTests(unittest.IsolatedAsyncioTestCase):
         return await self.view.post(self.request({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
             'params': {'name': 'action_'+name*32}}, session=session))
 
+    async def test_script_response_crosses_http_and_retries_without_logging_payload(self):
+        payload = {'success': False, 'code': 1, 'message': 'PRIVATE_SCRIPT_RESPONSE'}
+        async def run(identifier):
+            self.executed.append(identifier)
+            return payload
+        self.gateway.action_runner = run
+        session = await self.initialize()
+        with self.assertLogs(diagnostics._LOGGER, level='INFO') as captured:
+            first = await self.call(session=session)
+            retry = await self.call(session=session)
+        self.assertEqual(first.status, 200)
+        self.assertEqual(first.text, retry.text)
+        result = json.loads(first.text)['result']
+        self.assertEqual(result['structuredContent'], payload)
+        self.assertEqual(json.loads(result['content'][0]['text']), payload)
+        self.assertFalse(result['isError'])
+        self.assertEqual(self.executed, ['a' * 32])
+        self.assertNotIn('PRIVATE_SCRIPT_RESPONSE', '\n'.join(captured.output))
+
     async def test_new_initialization_does_not_collide_with_previous_action_id(self):
         first = await self.initialize()
         await self.call(session=first)
@@ -358,6 +377,51 @@ class HTTPDiagnosticsTests(unittest.IsolatedAsyncioTestCase):
         for value in (transaction, pair, code, self.client, self.verifier, self.params["state"],
                       token["access_token"], token["refresh_token"]):
             self.assertNotIn(value, joined)
+
+    async def test_bot_callbacks_complete_the_http_flow_without_logging_credentials(self):
+        self.authority.set_grok_bot(True)
+        for uri in security.BOT_CALLBACKS:
+            with self.subTest(uri=uri):
+                self.client = self.authority.register({'redirect_uris':[uri]})['client_id']
+                self.params.update(client_id=self.client, redirect_uri=uri)
+                await self.test_successful_flow_is_correlated_without_logging_any_credentials()
+
+    async def test_bot_form_csp_uses_only_the_exact_loopback_origin(self):
+        self.authority.set_grok_bot(True)
+        for uri in security.BOT_CALLBACKS:
+            client = self.authority.register({'redirect_uris':[uri]})['client_id']
+            response = await self.view.get(Request(method='GET', query={**self.params,
+                'client_id':client, 'redirect_uri':uri}))
+            self.assertEqual(response.status, 200)
+            origin = uri.rsplit('/callback',1)[0].split('/agents/')[0].split('/bot/')[0]
+            if uri.startswith('http:'):
+                origin = uri.rsplit('/callback',1)[0]
+            csp = response.headers['Content-Security-Policy']
+            self.assertIn(origin, csp)
+            self.assertNotIn('form-action *', csp)
+        self.authority.set_grok_bot(False)
+        response = await self.view.get(Request(method='GET', query={**self.params,
+            'redirect_uri':'http://localhost:8787/callback'}))
+        self.assertEqual(response.status, 400)
+
+    async def test_bot_registration_is_saved_before_reply_and_rolled_back_on_storage_error(self):
+        self.authority.set_grok_bot(True)
+        register = namespace['RegisterView'](self.hass)
+        response = await register.post(Request(body=json.dumps({'redirect_uris':[
+            'cursor://anysphere.cursor-mcp/oauth/callback',
+            'http://localhost:8787/callback']}).encode()))
+        self.assertEqual(response.status, 201)
+        self.assertEqual(self.save_count, 1)
+        data = json.loads(response.text)
+        self.assertEqual(data['redirect_uris'], ['http://localhost:8787/callback'])
+        before = set(self.authority.clients)
+        async def broken_save():
+            raise RuntimeError('simulated storage failure')
+        self.runtime.save = broken_save
+        with self.assertRaises(RuntimeError):
+            await register.post(Request(body=json.dumps({'redirect_uris':[
+                'http://localhost:8787/callback']}).encode()))
+        self.assertEqual(set(self.authority.clients), before)
 
     async def test_missing_resource_is_localized_without_relaxing_validation(self):
         with self.assertLogs(diagnostics._LOGGER, level="INFO") as captured:

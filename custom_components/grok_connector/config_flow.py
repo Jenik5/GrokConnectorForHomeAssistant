@@ -88,7 +88,7 @@ class GrokOptionsFlow(EntitySteps,config_entries.OptionsFlow):
         if DOMAIN not in self.hass.data:
             return self.async_abort(reason='not_loaded')
         self._draft = copy.deepcopy(dict(self.config_entry.options or self.config_entry.data))
-        return self.async_show_menu(step_id='init',menu_options=['entities','actions','language','access','pair','revoke'])
+        return self.async_show_menu(step_id='init',menu_options=['entities','actions','language','access','bot','pair','revoke'])
     async def async_step_actions(self,user_input=None):
         errors = {}
         shown = self._draft.get('actions',[])
@@ -142,6 +142,13 @@ class GrokOptionsFlow(EntitySteps,config_entries.OptionsFlow):
             return self.async_create_entry(title='',data=copy.deepcopy(self._draft))
         return self.async_show_form(step_id='access',data_schema=vol.Schema({
             vol.Required('preserve_access',default=self._draft.get('preserve_access') is True):selector.BooleanSelector(),
+        }))
+    async def async_step_bot(self,user_input=None):
+        if user_input is not None:
+            self._draft['grok_bot'] = user_input.get('grok_bot') is True
+            return self.async_create_entry(title='',data=copy.deepcopy(self._draft))
+        return self.async_show_form(step_id='bot',data_schema=vol.Schema({
+            vol.Required('grok_bot',default=self._draft.get('grok_bot') is True):selector.BooleanSelector(),
         }))
     async def async_step_pair(self,user_input=None):
         runtime = self.hass.data.get(DOMAIN)

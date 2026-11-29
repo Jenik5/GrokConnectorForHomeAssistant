@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 2026.11.29.1 — 2026-11-29
+
+- Add optional Grok Bot OAuth compatibility ([issue #14](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/14)), off by default. Configure → Grok Bot enables four exact Cursor web/loopback callbacks. Unsupported redirect URIs are omitted from mixed registration lists only in this mode; an empty accepted list is rejected.
+- Persist bounded, unapproved registrations in Bot mode until their existing one-hour expiry so an HA restart does not discard the client ID. Pending consent, pairing codes and authorization codes remain memory-only.
+- Permit HTTP in pairing-page CSP only for the two exact opted-in loopback callbacks. Keep resource, redirect, PKCE and cookie checks unchanged. Disabling Bot support revokes Bot registrations/grants, cancels unfinished pairing and resets MCP sessions; ordinary Grok grants remain valid.
+- Translate the new option into all nine supported languages. Entity/action permissions remain explicitly selected; no whole-house or generic entity tools are added.
+
+- Return configured Home Assistant action/script response data to Grok ([issue #12](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/12)). Prefer an explicit script `stop` response; otherwise return visible variables explicitly named by service-call `response_variable` fields.
+- Preserve the existing completion response for actions without response data. Multiple response variables retain their names instead of silently selecting the first.
+- Return JSON objects as MCP structured content and JSON text, with a 64 KiB strict-JSON output limit. Invalid output produces a private, cached error without automatically rerunning the action. Other script variables and traces are not exported.
+
 ## 2026.11.13.1 — 2026-11-13
 
 - Fix [issue #10](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/10): load the packaged pairing-page SVG once in Home Assistant's executor during startup instead of reading it on the event loop at import time.
