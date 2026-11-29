@@ -36,7 +36,8 @@
           "language": "Jazyk nástrojov MCP",
           "access": "Zachovať prístup po zmenách",
           "pair": "Párovací kód",
-          "revoke": "Zrušiť prístup Groka"
+          "revoke": "Zrušiť prístup Groka",
+          "bot": "Grok Bot"
         }
       },
       "entities": {
@@ -71,6 +72,13 @@
       "revoke": {
         "title": "Zrušiť prístup Groka",
         "description": "Potvrdením zneplatníte všetky prístupové a obnovovacie tokeny aj rozpracované párovanie tohto konektora. Nové pripojenie vyžaduje nový párovací kód."
+      },
+      "bot": {
+        "title": "Grok Bot",
+        "description": "Povolí overené návratové adresy Cursoru používané Grok Botom. Predvolene vypnuté; vybrané entity a akcie sa nemenia. Vypnutie odpojí klientov registrovaných s týmito adresami.",
+        "data": {
+          "grok_bot": "Povoliť Grok Bot"
+        }
       }
     },
     "error": {

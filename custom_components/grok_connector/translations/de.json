@@ -36,7 +36,8 @@
           "language": "Sprache der MCP-Werkzeuge",
           "access": "Zugriff nach Änderungen behalten",
           "pair": "Kopplungscode",
-          "revoke": "Grok-Zugriff widerrufen"
+          "revoke": "Grok-Zugriff widerrufen",
+          "bot": "Grok Bot"
         }
       },
       "entities": {
@@ -71,6 +72,13 @@
       "revoke": {
         "title": "Grok-Zugriff widerrufen",
         "description": "Die Bestätigung macht alle Zugriffs- und Aktualisierungstoken sowie laufende Kopplungen dieses Connectors ungültig. Eine neue Verbindung benötigt einen neuen Kopplungscode."
+      },
+      "bot": {
+        "title": "Grok Bot",
+        "description": "Erlaubt die verifizierten Cursor-Rückrufadressen für Grok Bot. Standardmäßig deaktiviert; ausgewählte Entitäten und Aktionen bleiben unverändert. Beim Deaktivieren werden mit diesen Adressen registrierte Clients getrennt.",
+        "data": {
+          "grok_bot": "Grok Bot erlauben"
+        }
       }
     },
     "error": {

@@ -36,7 +36,8 @@
           "language": "Idioma de les eines MCP",
           "access": "Mantén l'accés després dels canvis",
           "pair": "Codi de vinculació",
-          "revoke": "Revoca l'accés de Grok"
+          "revoke": "Revoca l'accés de Grok",
+          "bot": "Grok Bot"
         }
       },
       "entities": {
@@ -71,6 +72,13 @@
       "revoke": {
         "title": "Revoca l'accés de Grok",
         "description": "Confirma-ho per invalidar tots els testimonis d'accés, els testimonis de renovació i les vinculacions pendents d'aquest connector. Per tornar a connectar caldrà un codi de vinculació nou."
+      },
+      "bot": {
+        "title": "Grok Bot",
+        "description": "Permet les adreces de retorn verificades de Cursor utilitzades per Grok Bot. Desactivat per defecte; les entitats i accions seleccionades no canvien. En desactivar-lo es desconnecten els clients registrats amb aquestes adreces.",
+        "data": {
+          "grok_bot": "Permet Grok Bot"
+        }
       }
     },
     "error": {

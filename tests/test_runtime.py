@@ -140,6 +140,24 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('PRIVATE_INTERNAL_VALUE', str(result))
         self.assertEqual(len(self.hass.executed), 1)
 
+    async def test_bot_option_does_not_expand_policy_or_revoke_normal_grok_grants(self):
+        original_policy = self.runtime.policy
+        for flag in (True, False):
+            self.entry.options = {**self.entry.data, 'grok_bot':flag}
+            await self.runtime.apply_options(self.entry)
+            self.assertIs(self.runtime.authority.grok_bot, flag)
+            self.assertEqual(self.runtime.policy, original_policy)
+            self.assertTrue(self.runtime.principal_active(self.principal))
+            self.assertEqual(self.runtime.gateway.sessions, {})
+
+    async def test_simultaneous_policy_and_bot_change_follow_existing_preservation_choice(self):
+        self.entry.options = {**self.entry.data, 'grok_bot':True,
+            'preserve_access':True, 'read_entities':['sensor.added']}
+        await self.runtime.apply_options(self.entry)
+        self.assertTrue(self.runtime.authority.grok_bot)
+        self.assertTrue(self.runtime.principal_active(self.principal))
+        self.assertEqual(self.runtime.policy.readable, ('sensor.added',))
+
     async def test_language_change_preserves_access_and_action_objects(self):
         scripts = self.runtime.scripts
         self.entry.options = {**self.entry.data, 'language': 'cs'}

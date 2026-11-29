@@ -32,6 +32,13 @@ interní proměnné skriptu neposílá. Pro vlastní výstup celé sekvence pou�
 `stop` s `response_variable`. Běžné akce bez návratových dat fungují stejně jako dosud.
 Podrobné [příklady a pravidla výběru odpovědi](ACTION-RESPONSES.md) jsou v angličtině.
 
+## Grok Bot
+
+Pro klienta Grok Bot zapněte **Konfigurovat → Grok Bot**. Tato volba je ve
+výchozím stavu vypnutá a nemění výběr zpřístupněných entit ani akcí. Povoluje jen
+konkrétní návratové adresy Cursoru; registrace přežije restart HA do vypršení své
+hodinové platnosti. [Podrobnosti](GROK-BOT.md) jsou v angličtině.
+
 ## Připojení Groka
 
 V **Konfigurovat → Párovací kód** se zobrazí přesná adresa a jednorázový kód platný 10 minut. Adresa má tvar `https://tvoje-instance.ui.nabu.casa/api/grok_connector/mcp`. V Groku vytvoř vlastní MCP konektor a kód zadej v jeho přihlašovacím okně.

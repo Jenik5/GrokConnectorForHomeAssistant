@@ -68,6 +68,15 @@ class OptionsTests(unittest.IsolatedAsyncioTestCase):
         self.flow.hass = types.SimpleNamespace(data={'grok_connector': object()}, validated=[])
         await self.flow.async_step_init()
 
+    async def test_bot_option_is_explicit_and_preserves_selected_permissions(self):
+        form = await self.flow.async_step_bot()
+        self.assertEqual(list(form['data_schema']), ['grok_bot'])
+        for value, expected in ((True, True), (False, False), ('true', False), (1, False)):
+            result = await self.flow.async_step_bot({'grok_bot': value})
+            self.assertIs(result['data']['grok_bot'], expected)
+            self.assertEqual(result['data']['actions'], [action()])
+            self.assertEqual(result['data']['read_entities'], [])
+
     async def test_entity_selector_has_no_domain_restrictions(self):
         result = await self.flow.async_step_entities()
         self.assertEqual(result['data_schema']['read_entities'].config, {'multiple': True})

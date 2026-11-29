@@ -25,21 +25,21 @@ FORM_HEADERS = {**NO_CACHE, "Referrer-Policy": "same-origin",
 MAX_BODY = 16384
 
 
-def form_headers_for_callback(callback):
+def form_headers_for_callback(callback, *, grok_bot=False):
     """Chrome checks form-action on the OAuth 303 redirect as well.
 
-    Allow only the validated callback's HTTPS origin. Build the source from a
+    Allow only the validated callback's origin (HTTP only for opted-in loopback). Build the source from a
     strict DNS hostname so URI punctuation cannot inject CSP directives.
     Exact callback URI validation remains in OAuthAuthority.begin/token.
     """
-    if not allowed_callback(callback):
+    if not allowed_callback(callback, grok_bot=grok_bot):
         raise OAuthError("invalid_client")
     parsed = urlsplit(callback)
     host = parsed.hostname or ""
     label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
     if len(host) > 253 or not re.fullmatch(label + r"(?:\." + label + r")*", host):
         raise OAuthError("invalid_client")
-    origin = "https://" + host + (":443" if parsed.port == 443 else "")
+    origin = parsed.scheme + "://" + host + (":" + str(parsed.port) if parsed.port is not None else "")
     return {**FORM_HEADERS, "Content-Security-Policy":
             "default-src 'none'; style-src " + STYLE_SOURCE + "; form-action 'self' " + origin +
             "; base-uri 'none'; frame-ancestors 'none'"}
@@ -293,7 +293,15 @@ class RegisterView(GatewayView):
         if not isinstance(data, dict):
             raise web.HTTPBadRequest()
         try:
-            result = self.runtime.authority.register(data)
+            async with self.runtime.token_lock:
+                runtime = self.runtime
+                result = runtime.authority.register(data)
+                if runtime.authority.grok_bot:
+                    try:
+                        await runtime.save()
+                    except BaseException:
+                        runtime.authority.clients.pop(result["client_id"], None)
+                        raise
         except OAuthError as err:
             self.diagnostic(request, "registration", "invalid_registration", warning=True,
                             oauth_error=err.error, status=400,
@@ -328,7 +336,7 @@ class AuthorizeView(GatewayView):
                             challenge_valid=bool(re.fullmatch(r"[A-Za-z0-9_-]{43}", params.get("code_challenge", ""))),
                             scope_matches=params.get("scope", "entities") == "entities",
                             response_type_code=params.get("response_type") == "code")
-            form_headers = form_headers_for_callback(params.get("redirect_uri", ""))
+            form_headers = form_headers_for_callback(params.get("redirect_uri", ""), grok_bot=authority.grok_bot)
             transaction = authority.begin(params)
         except (OAuthError, ValueError) as err:
             self.diagnostic(request, "authorize_get", "invalid_authorization", warning=True,

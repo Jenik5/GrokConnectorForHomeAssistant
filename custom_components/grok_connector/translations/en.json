@@ -36,7 +36,8 @@
           "language": "Language of MCP tools",
           "access": "Keep access after changes",
           "pair": "Pairing code",
-          "revoke": "Revoke Grok access"
+          "revoke": "Revoke Grok access",
+          "bot": "Grok Bot"
         }
       },
       "entities": {
@@ -71,6 +72,13 @@
       "revoke": {
         "title": "Revoke Grok access",
         "description": "Confirm to invalidate all access tokens, refresh tokens and pending pairing for this connector. A new connection needs a new pairing code."
+      },
+      "bot": {
+        "title": "Grok Bot",
+        "description": "Enable the verified Cursor callback addresses used by Grok Bot. Off by default; selected entities and actions stay unchanged. Disabling disconnects clients registered with these addresses.",
+        "data": {
+          "grok_bot": "Allow Grok Bot"
+        }
       }
     },
     "error": {

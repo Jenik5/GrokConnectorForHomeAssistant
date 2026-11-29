@@ -232,3 +232,18 @@ the existing HA/aiohttp adapters; no live Home Assistant, Grok, Tesla or physica
 device acceptance run has been performed for this feature.
 
 Validation: **127 Python tests**, **5 JavaScript tests**, package checks and JavaScript syntax validation passed locally.
+
+
+## Grok Bot and combined release 2026.11.29.1
+
+Added exact opt-in Cursor web/loopback callbacks, mixed-list accepted subsets,
+expiring registration persistence and scoped CSP. Regressions exercise complete
+HTTP approval/token exchanges for all four callbacks without credential logging,
+default-off/malformed settings, PKCE/resource/redirect rejection, storage failure,
+restart, expiry, client capacity, Bot revocation and preservation of normal Grok
+grants. Entity/action selection remains the only permission boundary.
+
+Local validation: **140 Python tests**, **5 JavaScript tests**, package/syntax
+checks and nine-language parity. See the [scoped security review](SECURITY-ASSESSMENT-2026-11-29.md).
+No maintainer live HA/Grok Bot/Tesla/Tailscale acceptance or live deployment was
+performed; the issue reporter's patched setup remains separate evidence.

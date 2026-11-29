@@ -1,7 +1,7 @@
 """Independent OAuth credentials. No Home Assistant credentials are accepted.
 
 Uses a short-lived, single-use pairing secret created in the admin options flow.
-Only HTTPS callbacks on grok.com or x.ai are eligible for registration.
+Grok callbacks are the default; exact Cursor callbacks require an admin opt-in.
 The token store contains hashes, never plaintext bearer or refresh tokens.
 """
 
@@ -54,9 +54,19 @@ def public_base(value):
     return "https://" + host + (f":{port}" if port not in (None, 443) else "")
 
 
-def allowed_callback(value):
+BOT_CALLBACKS = frozenset({
+    "https://www.cursor.com/agents/mcp/oauth/callback",
+    "https://www.cursor.com/bot/mcp/oauth/callback",
+    "http://localhost:8787/callback",
+    "http://127.0.0.1:8787/callback",
+})
+
+
+def allowed_callback(value, *, grok_bot=False):
     if not isinstance(value, str) or len(value) > 2048:
         return False
+    if grok_bot is True and value in BOT_CALLBACKS:
+        return True
     try:
         parsed = urlsplit(value)
         host = parsed.hostname or ""
@@ -74,7 +84,8 @@ def allowed_callback(value):
 class OAuthAuthority:
     """Synchronous operations are atomic on the Home Assistant event loop."""
 
-    def __init__(self, base_url, saved=None, clock=time.time):
+    def __init__(self, base_url, saved=None, clock=time.time, *, grok_bot=False):
+        self.grok_bot = grok_bot is True
         self.base_url = public_base(base_url)
         self.resource = self.base_url + MCP_PATH
         self.issuer = self.base_url + OAUTH_PATH
@@ -87,6 +98,7 @@ class OAuthAuthority:
         self.pair_expires = 0
         self.failures = []
         self.prune()
+        self.restrict_clients()
 
     def prune(self):
         now = self.clock()
@@ -97,10 +109,30 @@ class OAuthAuthority:
                     del collection[key]
         self.failures = [t for t in self.failures if t > now - 60]
 
+    def callback_allowed(self, value):
+        return allowed_callback(value, grok_bot=self.grok_bot)
+
+    def restrict_clients(self):
+        # Opting out also rejects restored Bot registrations and their grants.
+        removed = {key for key, client in self.clients.items()
+                   if not client.get("redirects") or not all(
+                       self.callback_allowed(uri) for uri in client["redirects"])}
+        for key in removed:
+            del self.clients[key]
+        self.grants = {key: grant for key, grant in self.grants.items()
+                       if grant.get("client_id") not in removed}
+
+    def set_grok_bot(self, enabled):
+        enabled = enabled is True
+        if enabled != self.grok_bot:
+            self.cancel_authorization()
+            self.grok_bot = enabled
+            self.restrict_clients()
+
     def snapshot(self):
         self.prune()
         return {"grants": copy.deepcopy(self.grants), "clients": copy.deepcopy(
-            {key: value for key, value in self.clients.items() if value.get("approved")})}
+            {key: value for key, value in self.clients.items() if value.get("approved") or self.grok_bot})}
 
     def pair(self):
         secret = secrets.token_urlsafe(24)
@@ -132,8 +164,14 @@ class OAuthAuthority:
         self.prune()
         redirects = data.get("redirect_uris")
         grants = data.get("grant_types", ["authorization_code", "refresh_token"])
-        if (not isinstance(redirects, list) or not 1 <= len(redirects) <= 4
-                or not all(allowed_callback(uri) for uri in redirects)
+        if (not isinstance(redirects, list) or not 1 <= len(redirects) <= (8 if self.grok_bot else 4)
+                or not all(isinstance(uri, str) and len(uri) <= 2048 for uri in redirects)):
+            raise OAuthError("invalid_client_metadata")
+        if self.grok_bot:
+            # DCR returns the accepted subset. Dropped URIs are never registered,
+            # used for redirects, or logged. Custom cursor:// schemes stay out.
+            redirects = list(dict.fromkeys(uri for uri in redirects if self.callback_allowed(uri)))
+        if (not redirects or not all(self.callback_allowed(uri) for uri in redirects)
                 or data.get("token_endpoint_auth_method", "none") != "none"
                 or not isinstance(grants, list) or not all(isinstance(x, str) for x in grants)
                 or "authorization_code" not in grants
@@ -152,7 +190,8 @@ class OAuthAuthority:
     def begin(self, params):
         self.prune()
         client = self.clients.get(params.get("client_id"))
-        if not client or params.get("redirect_uri") not in client["redirects"]:
+        if (not client or params.get("redirect_uri") not in client["redirects"]
+                or not self.callback_allowed(params.get("redirect_uri"))):
             raise OAuthError("invalid_client")
         if (params.get("response_type") != "code"
                 or params.get("code_challenge_method") != "S256"
@@ -215,7 +254,7 @@ class OAuthAuthority:
                      "used_refresh": []}
             self.grants[principal] = grant
             # Preserve approved registration across HA restarts and token expiry.
-            # Unapproved registrations remain memory-only and expire after an hour.
+            # Unapproved registrations expire after an hour, including persisted Bot-mode clients.
             client = self.clients.setdefault(code["client_id"], {"redirects": [code["redirect_uri"]]})
             client.update(approved=True, expires=self.clock() + 10 * 365 * 86400)
         elif params.get("grant_type") == "refresh_token":
