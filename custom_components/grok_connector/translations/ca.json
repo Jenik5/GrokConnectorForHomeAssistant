@@ -33,6 +33,7 @@
         "menu_options": {
           "entities": "Entitats seleccionades",
           "actions": "Accions",
+          "generic": "Eines genèriques d’entitats",
           "language": "Idioma de les eines MCP",
           "access": "Mantén l'accés després dels canvis",
           "pair": "Codi de vinculació",
@@ -51,6 +52,13 @@
           "actions": "Accions disponibles per a Grok"
         }
       },
+      "generic": {
+        "title": "Eines genèriques d’entitats",
+        "description": "Desactivades per defecte. Si s’activen, Grok pot llegir entitats més enllà de la llista seleccionada i cridar un conjunt fix de serveis sobre una entitat que ja existeix: encendre o apagar, commutar, ajustar un llum, un clima, una coberta, un ventilador o un reproductor, fixar un nombre, triar una opció, prémer un botó o afegir un element de tasques. Cada crida rep un entity_id. No es poden cridar actualitzacions de microprogramari, notificacions ni entitats de conversa, síntesi de veu i event. Les accions amb nom no canvien. Activar o desactivar aquesta opció revoca l’accés de Grok, tret que estigui activat Mantén l’accés després dels canvis. La pàgina de consentiment indica l’accés ampliat.",
+        "data": {
+          "generic_tools": "Permet les eines genèriques d’entitats"
+        }
+      },
       "language": {
         "title": "Idioma de les eines MCP",
         "data": {
@@ -59,7 +67,7 @@
       },
       "access": {
         "title": "Mantén l'accés de Grok després dels canvis",
-        "description": "Si està activat, canviar les entitats seleccionades o les accions no revoca l'accés de Grok: Grok rep les llistes noves a la següent sessió MCP, sense cap codi de vinculació nou. Si està desactivat (opció per defecte), qualsevol d'aquests canvis revoca l'accés i cal tornar a vincular Grok. Per canviar aquestes opcions ja cal ser administrador de Home Assistant. Les vinculacions existents també autoritzen les entitats i les accions que s'afegeixin.",
+        "description": "Si està activat, canviar les entitats seleccionades o les accions no revoca l'accés de Grok: Grok rep les llistes noves a la següent sessió MCP, sense cap codi de vinculació nou. Si està desactivat (opció per defecte), qualsevol d'aquests canvis revoca l'accés i cal tornar a vincular Grok. Per canviar aquestes opcions ja cal ser administrador de Home Assistant. Les vinculacions existents també autoritzen les entitats i les accions que s'afegeixin. Activar o desactivar les eines genèriques d’entitats es tracta de la mateixa manera.",
         "data": {
           "preserve_access": "Mantén l'accés de Grok quan canviïn les entitats o les accions"
         }

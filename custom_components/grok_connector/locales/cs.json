@@ -12,5 +12,8 @@
   "permissions": "Přístup je omezen na {read_count} vybraných entit ke čtení a {control_count} pojmenovaných akcí.",
   "approve": "Povolit vybrané entity a akce",
   "tool_action": "Spustit akci {name}. {description}",
-  "instructions": "Akce spouštěj jen na výslovný požadavek uživatele. Proveď nastavenou akci bez vymýšlení dalších podmínek. Nepředpokládej úspěšný fyzický účinek. Při nejistém provedení akci automaticky neopakuj. Podle potřeby přečti entities_status."
+  "instructions": "Akce spouštěj jen na výslovný požadavek uživatele. Proveď nastavenou akci bez vymýšlení dalších podmínek. Nepředpokládej úspěšný fyzický účinek. Při nejistém provedení akci automaticky neopakuj. Podle potřeby přečti entities_status.",
+  "tool_status_generic": "Přečte aktuální stav entit. Bez argumentů vypíše čitelné entity s entity_id, názvem, doménou, stavem, jednotkou a oblastí. Parametr domain nebo entity_id výběr zúží a doplní atributy, například teplotu klimatu, jas světla a hlasitost média. Zařízení neovládá. Entity conversation, tts a event vynechává.",
+  "instructions_generic": "Obecné nástroje turn_on, turn_off, toggle, set_light, set_climate, set_cover, set_fan, control_media, set_number, select_option, press_button a todo_add_item dostanou entity_id a působí na tuto entitu. Než změníš nejasnou entitu, zavolej entities_status s domain nebo entity_id. turn_on u automatizace ji povolí a nespustí ji. Pojmenované akce bez argumentů dál spouštějí pevnou sekvenci. Neinstaluj firmware. Nejisté provedení nikdy automaticky neopakuj.",
+  "permissions_generic": "Přístup zahrnuje {read_count} vybraných entit ke čtení, {control_count} pojmenovaných akcí a obecné nástroje, které mohou číst a ovládat další entity této instance Home Assistantu. Aktualizace firmwaru zůstávají zablokované."
 }

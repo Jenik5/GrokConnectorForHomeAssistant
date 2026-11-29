@@ -33,6 +33,7 @@
         "menu_options": {
           "entities": "Vybrané entity",
           "actions": "Akce",
+          "generic": "Obecné nástroje pro entity",
           "language": "Jazyk nástrojů MCP",
           "access": "Zachovat přístup po změnách",
           "pair": "Párovací kód",
@@ -51,6 +52,13 @@
           "actions": "Akce dostupné pro Groka"
         }
       },
+      "generic": {
+        "title": "Obecné nástroje pro entity",
+        "description": "Ve výchozím stavu vypnuto. Po zapnutí může Grok číst entity nad rámec vybraného seznamu a volat pevnou sadu služeb u entity, která už existuje: zapnout, vypnout, přepnout, nastavit světlo, klima, kryt, ventilátor nebo přehrávač, nastavit číslo, vybrat možnost, stisknout tlačítko nebo přidat položku úkolu. Každé volání dostane entity_id. Aktualizace firmwaru, oznámení a entity conversation, převodu textu na řeč a event volat nelze. Pojmenované akce se nemění. Zapnutí nebo vypnutí zruší přístup Groka, pokud není zapnuto Zachovat přístup po změnách. Stránka souhlasu širší přístup uvádí.",
+        "data": {
+          "generic_tools": "Povolit obecné nástroje pro entity"
+        }
+      },
       "language": {
         "title": "Jazyk nástrojů MCP",
         "data": {
@@ -59,7 +67,7 @@
       },
       "access": {
         "title": "Zachovat přístup Groka po změnách",
-        "description": "Je-li zapnuto, změna vybraných entit nebo akcí nezruší přístup Groka: nové seznamy Grok dostane v příští relaci MCP bez nového párovacího kódu. Je-li vypnuto (výchozí), každá taková změna přístup zruší a Groka je nutné znovu spárovat. Měnit tyto možnosti může jen správce Home Assistantu. Původní spárování platí i pro nově přidané entity a akce.",
+        "description": "Je-li zapnuto, změna vybraných entit nebo akcí nezruší přístup Groka: nové seznamy Grok dostane v příští relaci MCP bez nového párovacího kódu. Je-li vypnuto (výchozí), každá taková změna přístup zruší a Groka je nutné znovu spárovat. Měnit tyto možnosti může jen správce Home Assistantu. Původní spárování platí i pro nově přidané entity a akce. Zapnutí nebo vypnutí obecných nástrojů pro entity se posuzuje stejně.",
         "data": {
           "preserve_access": "Zachovat přístup Groka při změně entit nebo akcí"
         }

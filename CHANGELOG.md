@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an opt-in **Generic entity tools** option, off by default. When an administrator enables it, `entities_status` can list the instance (optionally filtered by domain or entity id, with a short attribute allowlist and the area) and twelve tools can call one fixed service on an existing entity id. Firmware updates, notifications, conversation, text-to-speech and event entities stay blocked. Named actions and the 64-entity selector are unchanged. Enabling or disabling the option revokes access unless **Keep access after changes** is on, and the consent page discloses the broader grant. An upgrade does not turn the option on and does not revoke existing grants.
+
 ## 2026.11.13.1 — 2026-11-13
 
 - Fix [issue #10](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/10): load the packaged pairing-page SVG once in Home Assistant's executor during startup instead of reading it on the event loop at import time.

@@ -150,6 +150,25 @@ class OptionsTests(unittest.IsolatedAsyncioTestCase):
         result = await self.flow.async_step_access({'preserve_access': 'yes'})
         self.assertIs(result['data']['preserve_access'], False)
 
+    async def test_generic_tools_default_off_and_travel_with_later_edits(self):
+        menu = await self.flow.async_step_init()
+        self.assertEqual(menu['menu_options'][2], 'generic')
+        form = await self.flow.async_step_generic()
+        self.assertEqual((form['type'], form['step_id'], list(form['data_schema'])), ('form', 'generic', ['generic_tools']))
+        self.assertNotIn('generic_tools', self.flow.config_entry.data)
+        result = await self.flow.async_step_generic({})
+        self.assertIs(result['data']['generic_tools'], False)
+        result = await self.flow.async_step_generic({'generic_tools': True})
+        self.assertIs(result['data']['generic_tools'], True)
+        self.assertEqual(result['data']['actions'], [action()])
+        result = await self.flow.async_step_generic({'generic_tools': 'yes'})
+        self.assertIs(result['data']['generic_tools'], False)
+        self.flow.config_entry.options = {**self.flow.config_entry.data, 'generic_tools': True, 'preserve_access': True}
+        await self.flow.async_step_init()
+        result = await self.flow.async_step_entities({'read_entities': ['sensor.example']})
+        self.assertIs(result['data']['generic_tools'], True)
+        self.assertIs(result['data']['preserve_access'], True)
+
     async def test_entity_and_action_edits_keep_the_access_choice(self):
         self.flow.config_entry.options = {**self.flow.config_entry.data, 'preserve_access': True}
         await self.flow.async_step_init()

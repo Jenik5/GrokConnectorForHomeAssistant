@@ -75,6 +75,22 @@ class LocalizationTests(unittest.TestCase):
         self.assertIn('<html lang="de">', rendered)
         self.assertIn('name="referrer" content="same-origin"', rendered)
 
+    def test_generic_consent_discloses_the_broader_grant_without_entity_ids(self):
+        runtime = types.SimpleNamespace(catalogs=self.catalogs, language='en', generic_tools=True,
+            policy=types.SimpleNamespace(readable=['sensor.private_house'], actions=['private-action']))
+        rendered = page.render_authorization(runtime,
+            types.SimpleNamespace(headers={'Accept-Language': 'en'}),
+            'https://grok.com/callback', 'transaction', logo=page.load_logo())
+        self.assertNotIn('sensor.private_house', rendered)
+        self.assertNotIn('private-action', rendered)
+        self.assertIn('generic tools', rendered)
+        self.assertIn('Firmware updates stay blocked', rendered)
+        plain = types.SimpleNamespace(catalogs=self.catalogs, language='en', generic_tools=False,
+            policy=runtime.policy)
+        self.assertNotIn('generic tools', page.render_authorization(plain,
+            types.SimpleNamespace(headers={'Accept-Language': 'en'}),
+            'https://grok.com/callback', 'transaction', logo=page.load_logo()))
+
     def test_parallel_transactions_have_independent_cookie_names(self):
         self.assertNotEqual(page.transaction_cookie_name('a' * 43), page.transaction_cookie_name('b' * 43))
         self.assertNotIn('a' * 43, page.transaction_cookie_name('a' * 43))

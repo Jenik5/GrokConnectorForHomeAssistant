@@ -8,4 +8,5 @@ async def async_get_config_entry_diagnostics(hass, entry):
         return {'version':VERSION,'loaded':False}
     return {'version':VERSION,'loaded':True,'read_entity_count':len(runtime.policy.readable),
             'action_count':len(runtime.policy.actions),
+            'generic_tools':runtime.generic_tools is True,
             'grant_count':len(runtime.authority.grants),'language':runtime.language}

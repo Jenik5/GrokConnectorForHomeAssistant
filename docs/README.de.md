@@ -19,7 +19,7 @@ Wähle die lesbaren Entitäten. Unter **Konfigurieren → Aktionen** kannst du e
 - Skript starten: `script.turn_on`. Das vorhandene Skript bestimmt seinen eigenen Ablauf.
 - Weitere Folgen und Bedingungen: im normalen HA-Aktionseditor konfigurieren.
 
-Grok darf nur die vorbereiteten Werkzeuge ohne zusätzliche Ziele oder Parameter aufrufen. Die lesbare Entitätenliste begrenzt die Datenweitergabe, nicht die Reichweite einer von dir konfigurierten Aktionsfolge.
+Grok darf nur die vorbereiteten Werkzeuge ohne zusätzliche Ziele oder Parameter aufrufen. Die lesbare Entitätenliste begrenzt die Datenweitergabe, nicht die Reichweite einer von dir konfigurierten Aktionsfolge. Optional kann **Konfigurieren → Generische Entitätswerkzeuge** weiteres Lesen und Steuern per `entity_id` freigeben. Die Option ist standardmäßig aus; das Einschalten widerruft den Zugriff, sofern der Zugriff nicht ausdrücklich behalten wird. Einzelheiten stehen in der [englischen Anleitung](../README.md#optional-generic-entity-tools).
 
 Ab Version `2026.10.5.2` erhalten Aktionswerkzeuge lesbare Namen: `Garagentor öffnen` wird beispielsweise zu `garagentor_offnen`. Gleiche und reservierte Namen werden durch einen eindeutigen Zusatz unterschieden. Alte Kennungen bleiben gültig; das Update allein erfordert keine neue Kopplung. Ein Client kann alte Namen anzeigen, bis seine Werkzeugliste aktualisiert wird. Das Umbenennen einer Aktion erfordert standardmäßig eine neue Kopplung, sofern die Option zum Behalten des Zugriffs nicht aktiviert ist.
 

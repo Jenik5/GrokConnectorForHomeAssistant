@@ -12,5 +12,8 @@
   "permissions": "Access is limited to {read_count} selected entities for reading and {control_count} named actions.",
   "approve": "Allow selected entities and actions",
   "tool_action": "Run action {name}. {description}",
-  "instructions": "Run actions only on an explicit user request. Execute the configured action without inventing additional conditions. Do not assume its physical effect succeeded. Never retry uncertain execution automatically. Read entities_status if relevant."
+  "instructions": "Run actions only on an explicit user request. Execute the configured action without inventing additional conditions. Do not assume its physical effect succeeded. Never retry uncertain execution automatically. Read entities_status if relevant.",
+  "tool_status_generic": "Read current entity states. With no arguments, lists readable entities with entity_id, name, domain, state, unit and area. Pass domain or entity_id to filter and include attributes such as climate temperature, light brightness and media volume. Does not control devices. Omits conversation, tts and event entities.",
+  "instructions_generic": "Generic tools turn_on, turn_off, toggle, set_light, set_climate, set_cover, set_fan, control_media, set_number, select_option, press_button and todo_add_item take an entity_id and act on that entity. Call entities_status with a domain or entity_id before changing an unclear entity. turn_on on an automation enables it and does not trigger it. Named actions with empty arguments still run their fixed sequences. Do not install firmware. Never retry uncertain execution automatically.",
+  "permissions_generic": "Access includes {read_count} selected entities for reading, {control_count} named actions, and generic tools that can read and control other entities in this Home Assistant instance. Firmware updates stay blocked."
 }

@@ -19,7 +19,7 @@ Označ entity ke čtení; jejich typ není omezen. V **Konfigurovat → Akce →
 - **Spusť skript:** `script.turn_on` a cílový skript. Skript běží podle své vlastní konfigurace.
 - **Složitější akce:** doplň podmínky, větvení nebo další kroky standardním editorem HA.
 
-Grok může vyvolat připravenou sekvenci, nemůže jí podstrčit jiný cíl ani parametry. Podmínky a rozsah sekvence určuješ ty. Konektor zveřejní stav, název, ID a případnou jednotku vybraných entit; ostatní atributy neposílá.
+Grok může vyvolat připravenou sekvenci, nemůže jí podstrčit jiný cíl ani parametry. Podmínky a rozsah sekvence určuješ ty. Konektor zveřejní stav, název, ID a případnou jednotku vybraných entit; ostatní atributy neposílá. Volitelně lze v **Konfigurovat → Obecné nástroje pro entity** povolit čtení a ovládání dalších entit podle `entity_id`. Volba je ve výchozím stavu vypnutá a její zapnutí ruší přístup, pokud není zapnuto zachování přístupu. Podrobnosti jsou v [anglickém návodu](../README.md#optional-generic-entity-tools).
 
 Od verze `2026.10.5.2` mají nástroje akcí čitelné názvy: například `Otevřít bránu` se nabídne jako `otevrit_branu`. Shodné a rezervované názvy se bezpečně odliší příponou. Původní identifikátory zůstávají funkční; aktualizace sama nevyžaduje nové párování. Klient může zobrazovat staré názvy do obnovení seznamu nástrojů. Přejmenování akce dál vyžaduje nové párování.
 

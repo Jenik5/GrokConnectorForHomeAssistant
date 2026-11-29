@@ -33,6 +33,7 @@
         "menu_options": {
           "entities": "Vybrané entity",
           "actions": "Akcie",
+          "generic": "Všeobecné nástroje pre entity",
           "language": "Jazyk nástrojov MCP",
           "access": "Zachovať prístup po zmenách",
           "pair": "Párovací kód",
@@ -51,6 +52,13 @@
           "actions": "Akcie dostupné pre Groka"
         }
       },
+      "generic": {
+        "title": "Všeobecné nástroje pre entity",
+        "description": "Predvolene vypnuté. Po zapnutí môže Grok čítať entity nad rámec vybraného zoznamu a volať pevnú sadu služieb na entite, ktorá už existuje: zapnúť, vypnúť, prepnúť, nastaviť svetlo, klímu, kryt, ventilátor alebo prehrávač, nastaviť číslo, vybrať možnosť, stlačiť tlačidlo alebo pridať položku úlohy. Každé volanie dostane entity_id. Aktualizácie firmvéru, oznámenia a entity conversation, prevodu textu na reč a event volať nemožno. Pomenované akcie sa nemenia. Zapnutie alebo vypnutie zruší prístup Groka, ak nie je zapnuté Zachovať prístup po zmenách. Stránka súhlasu širší prístup uvádza.",
+        "data": {
+          "generic_tools": "Povoliť všeobecné nástroje pre entity"
+        }
+      },
       "language": {
         "title": "Jazyk nástrojov MCP",
         "data": {
@@ -59,7 +67,7 @@
       },
       "access": {
         "title": "Zachovať prístup Groka po zmenách",
-        "description": "Ak je zapnuté, zmena vybraných entít alebo akcií nezruší prístup Groka: nové zoznamy Grok dostane v nasledujúcej relácii MCP bez nového párovacieho kódu. Ak je vypnuté (predvolené), každá takáto zmena prístup zruší a Groka treba znova spárovať. Tieto možnosti môže meniť iba správca Home Assistantu. Pôvodné spárovanie platí aj pre novo pridané entity a akcie.",
+        "description": "Ak je zapnuté, zmena vybraných entít alebo akcií nezruší prístup Groka: nové zoznamy Grok dostane v nasledujúcej relácii MCP bez nového párovacieho kódu. Ak je vypnuté (predvolené), každá takáto zmena prístup zruší a Groka treba znova spárovať. Tieto možnosti môže meniť iba správca Home Assistantu. Pôvodné spárovanie platí aj pre novo pridané entity a akcie. Zapnutie alebo vypnutie všeobecných nástrojov pre entity sa posudzuje rovnako.",
         "data": {
           "preserve_access": "Zachovať prístup Groka pri zmene entít alebo akcií"
         }

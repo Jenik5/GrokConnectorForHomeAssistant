@@ -44,7 +44,7 @@ _CATEGORIES = {
     "client_auth": {"none", "basic", "other"},
     "rpc_method": {"initialize", "ping", "notifications/initialized", "tools/list", "tools/call",
                    "resources/list", "resources/templates/list", "prompts/list", "other"},
-    "tool": {"entities_status", "configured_action", "other"},
+    "tool": {"entities_status", "configured_action", "generic_tool", "other"},
     "oauth_error": {"invalid_request", "invalid_client", "invalid_client_metadata", "access_denied",
                     "invalid_target", "invalid_grant", "temporarily_unavailable", "unsupported_grant_type", "other"},
     "error_class": {"HTTPException", "OAuthError", "ValueError", "other"},

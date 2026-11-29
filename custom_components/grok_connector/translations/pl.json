@@ -33,6 +33,7 @@
         "menu_options": {
           "entities": "Wybrane encje",
           "actions": "Akcje",
+          "generic": "Ogólne narzędzia encji",
           "language": "Język narzędzi MCP",
           "access": "Zachowaj dostęp po zmianach",
           "pair": "Kod parowania",
@@ -51,6 +52,13 @@
           "actions": "Akcje dostępne dla Groka"
         }
       },
+      "generic": {
+        "title": "Ogólne narzędzia encji",
+        "description": "Domyślnie wyłączone. Po włączeniu Grok może odczytywać encje spoza wybranej listy i wywoływać stały zestaw usług na encji, która już istnieje: włączyć lub wyłączyć, przełączyć, ustawić światło, klimat, osłonę, wentylator albo odtwarzacz, ustawić liczbę, wybrać opcję, nacisnąć przycisk lub dodać element listy zadań. Każde wywołanie otrzymuje entity_id. Nie można wywoływać aktualizacji oprogramowania, powiadomień ani encji conversation, syntezy mowy i event. Nazwane akcje pozostają bez zmian. Włączenie lub wyłączenie cofa dostęp Groka, chyba że włączono Zachowaj dostęp po zmianach. Strona zgody informuje o szerszym dostępie.",
+        "data": {
+          "generic_tools": "Zezwól na ogólne narzędzia encji"
+        }
+      },
       "language": {
         "title": "Język narzędzi MCP",
         "data": {
@@ -59,7 +67,7 @@
       },
       "access": {
         "title": "Zachowaj dostęp Groka po zmianach",
-        "description": "Gdy włączone, zmiana wybranych encji lub akcji nie cofa dostępu Groka: Grok otrzyma nowe listy w następnej sesji MCP, bez nowego kodu parowania. Gdy wyłączone (domyślnie), każda taka zmiana cofa dostęp i Groka trzeba sparować ponownie. Te opcje może zmieniać tylko administrator Home Assistant. Dotychczasowe parowanie obejmuje także nowo dodane encje i akcje.",
+        "description": "Gdy włączone, zmiana wybranych encji lub akcji nie cofa dostępu Groka: Grok otrzyma nowe listy w następnej sesji MCP, bez nowego kodu parowania. Gdy wyłączone (domyślnie), każda taka zmiana cofa dostęp i Groka trzeba sparować ponownie. Te opcje może zmieniać tylko administrator Home Assistant. Dotychczasowe parowanie obejmuje także nowo dodane encje i akcje. Włączenie lub wyłączenie ogólnych narzędzi encji jest traktowane tak samo.",
         "data": {
           "preserve_access": "Zachowaj dostęp Groka przy zmianie encji lub akcji"
         }

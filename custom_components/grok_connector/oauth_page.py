@@ -47,7 +47,8 @@ def render_authorization(runtime, request, callback, transaction, *, logo):
     language = browser_language(request.headers.get('Accept-Language'),runtime.catalogs,runtime.language)
     def t(key):
         return html.escape(text(runtime.catalogs,language,key))
-    count = text(runtime.catalogs,language,'permissions').format(
+    permission_key = 'permissions_generic' if getattr(runtime, 'generic_tools', False) is True else 'permissions'
+    count = text(runtime.catalogs,language,permission_key).format(
         read_count=len(runtime.policy.readable),control_count=len(runtime.policy.actions))
     # Do not publish the home's entity IDs, names or states on an anonymous page.
     page = f'''<!doctype html><html lang="{language}"><head><meta charset="utf-8">

@@ -19,7 +19,7 @@ Wybierz encje do odczytu. W **Konfiguruj → Akcje** dodaj nazwę, opis dla Grok
 - Uruchomienie skryptu: `script.turn_on`. Istniejący skrypt określa własne działanie.
 - Inne akcje, warunki i sekwencje: przygotuj je w standardowym edytorze HA.
 
-Grok może wywołać tylko przygotowane narzędzie, bez podawania innego celu lub dodatkowych parametrów. Lista encji do odczytu ogranicza ujawniane dane; zakres skonfigurowanej akcji określa jej sekwencja.
+Grok może wywołać tylko przygotowane narzędzie, bez podawania innego celu lub dodatkowych parametrów. Lista encji do odczytu ogranicza ujawniane dane; zakres skonfigurowanej akcji określa jej sekwencja. Opcjonalnie **Konfiguruj → Ogólne narzędzia encji** pozwala czytać i sterować kolejnymi encjami przez `entity_id`. Opcja jest domyślnie wyłączona, a jej włączenie cofa dostęp, chyba że zachowanie dostępu jest włączone. Szczegóły są w [angielskiej instrukcji](../README.md#optional-generic-entity-tools).
 
 Od wersji `2026.10.5.2` narzędzia akcji mają czytelne nazwy: `Otwórz bramę` staje się na przykład `otworz_brame`. Identyczne i zastrzeżone nazwy otrzymują unikalny sufiks. Stare identyfikatory nadal działają; sama aktualizacja nie wymaga ponownego parowania. Klient może wyświetlać stare nazwy do odświeżenia listy narzędzi. Zmiana nazwy akcji domyślnie wymaga ponownego parowania, chyba że włączono opcję zachowania dostępu.
 

@@ -4,6 +4,7 @@ import asyncio
 import base64
 import copy
 import hashlib
+import json
 from pathlib import Path
 import sys
 import threading
@@ -15,6 +16,7 @@ import importlib
 
 security = importlib.import_module(package.__name__ + '.security')
 const = importlib.import_module(package.__name__ + '.const')
+generic = importlib.import_module(package.__name__ + '.generic')
 
 
 class FakeScript:
@@ -47,7 +49,9 @@ namespace = {'asyncio': asyncio, 'copy': copy, 'time': __import__('time'), 'Cont
     'cv': types.SimpleNamespace(SCRIPT_SCHEMA=copy.deepcopy), 'Script': FakeScript,
     'async_validate_actions_config': validate, 'DOMAIN': const.DOMAIN, 'VERSION': const.VERSION,
     'Policy': policy.Policy, 'Gateway': gateway.Gateway, 'OAuthAuthority': security.OAuthAuthority,
-    'choose_language': i18n.choose_language, 'load_catalogs': i18n.load_catalogs, 'emit': lambda *a, **kw: None}
+    'choose_language': i18n.choose_language, 'load_catalogs': i18n.load_catalogs, 'emit': lambda *a, **kw: None,
+    'SKIP_READ_DOMAINS': generic.SKIP_READ_DOMAINS, 'area_name': generic.area_name,
+    'compact_attributes': generic.compact_attributes, 'package_status': generic.package_status}
 exec(compile(tree, str(source), 'exec'), namespace)
 
 
@@ -223,3 +227,72 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         await pending
         self.assertTrue(self.runtime.accepting)
         self.assertIsInstance(self.runtime.pair(), str)
+
+    async def test_generic_tools_stay_off_until_explicitly_enabled(self):
+        scripts = self.runtime.scripts
+        self.assertFalse(self.runtime.generic_tools)
+        self.assertIsNone(self.runtime.gateway.service_runner)
+        self.assertNotIn('turn_on', {tool['name'] for tool in self.runtime.gateway.tools()})
+        for value in (False, 'true', 1, None):
+            self.entry.options = {**self.entry.data, 'generic_tools': value}
+            await self.runtime.apply_options(self.entry)
+            self.assertFalse(self.runtime.generic_tools)
+            self.assertTrue(self.runtime.principal_active(self.principal))
+        self.assertIs(self.runtime.scripts, scripts)
+        self.assertEqual(self.saved, [])
+        self.entry.options = {**self.entry.data, 'generic_tools': True}
+        await self.runtime.apply_options(self.entry)
+        self.assertTrue(self.runtime.generic_tools)
+        self.assertIs(self.runtime.scripts, scripts)
+        self.assertFalse(self.runtime.principal_active(self.principal))
+        self.assertEqual(self.runtime.gateway.sessions, {})
+        self.assertEqual(self.saved[-1]['grants'], {})
+        self.assertIn('set_climate', {tool['name'] for tool in self.runtime.gateway.tools()})
+
+    async def test_preserved_generic_tools_read_and_call_only_existing_entities(self):
+        class FakeState:
+            def __init__(self, entity_id, value, attributes=None):
+                self.entity_id, self.state, self.attributes = entity_id, value, attributes or {}
+        states = {
+            'light.kitchen': FakeState('light.kitchen', 'off', {'friendly_name': 'Kitchen', 'brightness': 40, 'token': 'secret'}),
+            'conversation.agent': FakeState('conversation.agent', 'idle'),
+            'update.firmware': FakeState('update.firmware', 'off'),
+        }
+        calls = []
+
+        async def async_call(domain, service, data, blocking=True, context=None):
+            calls.append((domain, service, copy.deepcopy(data)))
+
+        self.hass.states = types.SimpleNamespace(get=lambda entity: states.get(entity), async_all=lambda: list(states.values()))
+        self.hass.services = types.SimpleNamespace(async_call=async_call)
+        self.entry.options = {**self.entry.data, 'generic_tools': True, 'preserve_access': True}
+        await self.runtime.apply_options(self.entry)
+        self.assertTrue(self.runtime.principal_active(self.principal))
+        self.assertFalse(self.runtime.gateway.session_active(self.session, self.principal))
+        session = self.runtime.gateway.open_session(self.principal)
+        listed = await self.runtime.gateway.rpc({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
+            'params': {'name': 'entities_status'}}, self.principal, session=session)
+        payload = json.loads(listed['result']['content'][0]['text'])
+        self.assertEqual([item['entity_id'] for item in payload['entities']], ['light.kitchen', 'update.firmware'])
+        self.assertNotIn('attributes', payload['entities'][0])
+        filtered = await self.runtime.gateway.rpc({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
+            'params': {'name': 'entities_status', 'arguments': {'domain': 'light'}}}, self.principal, session=session)
+        light = json.loads(filtered['result']['content'][0]['text'])['entities'][0]
+        self.assertEqual(light['attributes'], {'brightness': 40})
+        self.assertNotIn('secret', filtered['result']['content'][0]['text'])
+        turned = await self.runtime.gateway.rpc({'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call',
+            'params': {'name': 'turn_on', 'arguments': {'entity_id': 'light.kitchen'}}}, self.principal, session=session)
+        self.assertFalse(turned['result']['isError'])
+        self.assertEqual(calls, [('homeassistant', 'turn_on', {'entity_id': ['light.kitchen']})])
+        blocked = await self.runtime.gateway.rpc({'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call',
+            'params': {'name': 'turn_on', 'arguments': {'entity_id': 'update.firmware'}}}, self.principal, session=session)
+        missing = await self.runtime.gateway.rpc({'jsonrpc': '2.0', 'id': 5, 'method': 'tools/call',
+            'params': {'name': 'turn_on', 'arguments': {'entity_id': 'light.missing'}}}, self.principal, session=session)
+        self.assertIn('error', blocked)
+        self.assertIn('error', missing)
+        self.assertEqual(calls, [('homeassistant', 'turn_on', {'entity_id': ['light.kitchen']})])
+        self.entry.options = {**self.entry.options, 'generic_tools': False, 'preserve_access': False}
+        await self.runtime.apply_options(self.entry)
+        self.assertFalse(self.runtime.generic_tools)
+        self.assertFalse(self.runtime.principal_active(self.principal))
+        self.assertIsNone(self.runtime.gateway.service_runner)

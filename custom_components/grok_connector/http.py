@@ -189,6 +189,18 @@ class MCPView(GatewayView):
         self.rate("mcp:" + principal, 60)
         return principal
 
+    def _tool_category(self, params):
+        name = params.get("name") if isinstance(params, dict) else None
+        if not isinstance(name, str):
+            return name
+        gateway = self.runtime.gateway
+        if name in gateway.action_tools() or re.fullmatch(r"action_[a-f0-9]{32}", name):
+            return "configured_action"
+        generic = gateway.generic_tool_names() if hasattr(gateway, "generic_tool_names") else ()
+        if name in generic:
+            return "generic_tool"
+        return name
+
     def session(self, request, principal):
         session = request.headers.get("MCP-Session-Id")
         valid = session is not None and self.runtime.gateway.session_active(session, principal)
@@ -212,10 +224,7 @@ class MCPView(GatewayView):
             params = message.get("params")
             self.diagnostic(request, "mcp", "request", bearer_valid=True,
                             rpc_method=category("rpc_method", message.get("method")),
-                            tool=category("tool", "configured_action" if isinstance(params, dict)
-                                and isinstance(params.get("name"), str) and (params["name"] in self.runtime.gateway.action_tools()
-                                    or re.fullmatch(r"action_[a-f0-9]{32}", params["name"]))
-                                else params.get("name") if isinstance(params, dict) else None))
+                            tool=category("tool", self._tool_category(params)))
         task = self.hass.async_create_task(self.runtime.gateway.rpc(message, principal, session=session), "Grok connector request")
         response = await asyncio.shield(task)
         if response is None:

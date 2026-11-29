@@ -11,6 +11,7 @@ from homeassistant.helpers.storage import Store
 from .const import DOMAIN, VERSION
 from .diagnostics import emit
 from .gateway import Gateway
+from .generic import SKIP_READ_DOMAINS, area_name, compact_attributes, package_status
 from .i18n import choose_language, load_catalogs
 from .policy import Policy
 from .security import OAuthAuthority
@@ -27,6 +28,9 @@ class Runtime:
         self.policy = Policy.from_dict(settings)
         self.language = choose_language(settings.get('language',hass.config.language),catalogs)
         self.scripts = {}
+        # Missing or non-boolean values stay off. Existing grants are unchanged
+        # until an administrator saves this option.
+        self.generic_tools = settings.get('generic_tools') is True
 
         def read_state(entity):
             state = hass.states.get(entity)
@@ -36,13 +40,69 @@ class Runtime:
             state = hass.states.get(entity)
             return state.attributes.get(attribute) if state else None
 
+        def registries():
+            try:
+                from homeassistant.helpers import area_registry, device_registry, entity_registry
+                return (entity_registry.async_get(hass), device_registry.async_get(hass),
+                        area_registry.async_get(hass))
+            except Exception:
+                return None
+
+        def list_entities(entity_ids=None, domain=None):
+            include_attributes = entity_ids is not None or domain is not None
+            wanted = set(entity_ids) if entity_ids else None
+            loaded = registries()
+            items = []
+            for state in hass.states.async_all():
+                entity_id = state.entity_id
+                if not isinstance(entity_id, str):
+                    continue
+                entity_domain = entity_id.split('.', 1)[0]
+                if entity_domain in SKIP_READ_DOMAINS:
+                    continue
+                if wanted is not None and entity_id not in wanted:
+                    continue
+                if domain and entity_domain != domain:
+                    continue
+                attributes = state.attributes or {}
+                item = {
+                    'entity_id': entity_id,
+                    'name': str(attributes.get('friendly_name') or entity_id)[:255],
+                    'domain': entity_domain,
+                    'state': state.state if isinstance(state.state, str) else 'unavailable',
+                }
+                unit = attributes.get('unit_of_measurement')
+                if isinstance(unit, str):
+                    item['unit'] = unit[:64]
+                area = area_name(entity_id, loaded)
+                if area:
+                    item['area'] = area
+                if include_attributes:
+                    compact = compact_attributes(attributes)
+                    if compact:
+                        item['attributes'] = compact
+                items.append(item)
+            return package_status(items)
+
         async def run_action(action_id):
             await self.scripts[action_id].async_run(context=Context())
 
+        async def run_service(domain, service, data):
+            target = data.get('entity_id')
+            ids = target if isinstance(target, list) else [target] if target else []
+            for entity_id in ids:
+                if hass.states.get(entity_id) is None:
+                    raise ValueError('unknown_entity')
+            await hass.services.async_call(domain, service, data, blocking=True, context=Context())
+
+        self._list_entities = list_entities
+        self._run_service = run_service
         self.gateway = Gateway(read_state,run_action,self.policy,catalogs,self.language,
             name_reader=lambda entity:read_attribute(entity,'friendly_name') or entity,
             unit_reader=lambda entity:read_attribute(entity,'unit_of_measurement'),
-            authorized=self.principal_active)
+            authorized=self.principal_active,
+            list_reader=list_entities if self.generic_tools else None,
+            service_runner=run_service if self.generic_tools else None)
 
     async def make_scripts(self, policy):
         # Validate device actions and nested conditions with HA before creating any
@@ -96,6 +156,7 @@ class Runtime:
         # Administrators may opt in to keeping existing grants across policy
         # changes; by default any change revokes access and requires pairing.
         preserve_access = settings.get('preserve_access') is True
+        generic_tools = settings.get('generic_tools') is True
         if policy != self.policy:
             scripts = await self.make_scripts(policy)
             # Consent cannot start or finish against the old policy during the
@@ -116,6 +177,7 @@ class Runtime:
                     self.policy, self.gateway.policy = policy, policy
                     self.scripts = scripts
                     adopted = True
+                    self._use_generic(generic_tools)
                     self.gateway.clear()
                     if not preserve_access:
                         emit('admin','revoked',grant_count=0)
@@ -123,7 +185,30 @@ class Runtime:
                 if not adopted:
                     await asyncio.gather(*(script.async_unload() for script in scripts.values()))
                 self.accepting = self.active
+        elif generic_tools != self.generic_tools:
+            # Same permission boundary as a policy edit: the consent page disclosed
+            # the previous grant. Sessions restart so the client reloads its tools.
+            self.accepting = False
+            try:
+                async with self.token_lock:
+                    if preserve_access:
+                        self.authority.cancel_authorization()
+                    else:
+                        self.authority.revoke_access()
+                    await self.save()
+                async with self.gateway.lock:
+                    self._use_generic(generic_tools)
+                    self.gateway.clear()
+                    if not preserve_access:
+                        emit('admin','revoked',grant_count=0)
+            finally:
+                self.accepting = self.active
         self.language = self.gateway.language = language
+
+    def _use_generic(self, enabled):
+        self.generic_tools = enabled is True
+        self.gateway.list_reader = self._list_entities if self.generic_tools else None
+        self.gateway.service_runner = self._run_service if self.generic_tools else None
 
     async def stop(self):
         self.active = self.accepting = False

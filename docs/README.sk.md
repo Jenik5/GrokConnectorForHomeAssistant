@@ -19,7 +19,7 @@ Vyber entity na čítanie. V **Konfigurovať → Akcie** pridaj názov, opis pre
 - Spustenie skriptu: `script.turn_on`. Existujúci skript určuje vlastný priebeh.
 - Ďalšie akcie a podmienky: priprav ich v bežnom editore HA.
 
-Grok môže vyvolať pripravený nástroj bez dodatočných cieľov alebo parametrov. Zoznam na čítanie obmedzuje zdieľané údaje; rozsah nakonfigurovanej akcie určuje jej sekvencia.
+Grok môže vyvolať pripravený nástroj bez dodatočných cieľov alebo parametrov. Zoznam na čítanie obmedzuje zdieľané údaje; rozsah nakonfigurovanej akcie určuje jej sekvencia. Voliteľne možno v **Konfigurovať → Všeobecné nástroje pre entity** povoliť čítanie a ovládanie ďalších entít podľa `entity_id`. Voľba je predvolene vypnutá a jej zapnutie ruší prístup, ak nie je zapnuté zachovanie prístupu. Podrobnosti sú v [anglickom návode](../README.md#optional-generic-entity-tools).
 
 Od verzie `2026.10.5.2` majú nástroje akcií čitateľné názvy: napríklad `Otvoriť bránu` sa ponúkne ako `otvorit_branu`. Zhodné a rezervované názvy sa bezpečne odlíšia príponou. Pôvodné identifikátory zostávajú funkčné; samotná aktualizácia nevyžaduje nové párovanie. Klient môže zobrazovať staré názvy do obnovenia zoznamu nástrojov. Premenovanie akcie naďalej vyžaduje nové párovanie.
 

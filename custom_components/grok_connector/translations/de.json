@@ -33,6 +33,7 @@
         "menu_options": {
           "entities": "Ausgewählte Entitäten",
           "actions": "Aktionen",
+          "generic": "Generische Entitätswerkzeuge",
           "language": "Sprache der MCP-Werkzeuge",
           "access": "Zugriff nach Änderungen behalten",
           "pair": "Kopplungscode",
@@ -51,6 +52,13 @@
           "actions": "Für Grok verfügbare Aktionen"
         }
       },
+      "generic": {
+        "title": "Generische Entitätswerkzeuge",
+        "description": "Standardmäßig aus. Wenn aktiviert, kann Grok Entitäten über die ausgewählte Liste hinaus lesen und einen festen Satz von Diensten für eine bereits vorhandene Entität aufrufen: ein- oder ausschalten, umschalten, Licht, Klima, Abdeckung, Lüfter oder Mediaplayer einstellen, eine Zahl setzen, eine Option wählen, eine Taste drücken oder einen Aufgabeeintrag hinzufügen. Jeder Aufruf benötigt eine entity_id. Firmware-Updates, Benachrichtigungen sowie conversation-, Sprachausgabe- und event-Entitäten können nicht aufgerufen werden. Benannte Aktionen bleiben unverändert. Ein- oder Ausschalten widerruft den Grok-Zugriff, sofern „Zugriff nach Änderungen behalten“ nicht aktiviert ist. Die Zustimmungsseite weist auf den erweiterten Zugriff hin.",
+        "data": {
+          "generic_tools": "Generische Entitätswerkzeuge erlauben"
+        }
+      },
       "language": {
         "title": "Sprache der MCP-Werkzeuge",
         "data": {
@@ -59,7 +67,7 @@
       },
       "access": {
         "title": "Grok-Zugriff nach Änderungen behalten",
-        "description": "Wenn aktiviert, widerruft eine Änderung der ausgewählten Entitäten oder Aktionen den Grok-Zugriff nicht: Grok erhält die neuen Listen in seiner nächsten MCP-Sitzung, ohne neuen Kopplungscode. Wenn deaktiviert (Standard), widerruft jede solche Änderung den Zugriff und Grok muss neu gekoppelt werden. Diese Optionen kann nur ein Home-Assistant-Administrator ändern. Bestehende Kopplungen gelten auch für neu hinzugefügte Entitäten und Aktionen.",
+        "description": "Wenn aktiviert, widerruft eine Änderung der ausgewählten Entitäten oder Aktionen den Grok-Zugriff nicht: Grok erhält die neuen Listen in seiner nächsten MCP-Sitzung, ohne neuen Kopplungscode. Wenn deaktiviert (Standard), widerruft jede solche Änderung den Zugriff und Grok muss neu gekoppelt werden. Diese Optionen kann nur ein Home-Assistant-Administrator ändern. Bestehende Kopplungen gelten auch für neu hinzugefügte Entitäten und Aktionen. Das Ein- oder Ausschalten der generischen Entitätswerkzeuge wird genauso behandelt.",
         "data": {
           "preserve_access": "Grok-Zugriff bei Änderung von Entitäten oder Aktionen behalten"
         }

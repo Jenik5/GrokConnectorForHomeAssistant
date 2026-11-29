@@ -59,11 +59,12 @@ From **2026.10.5.2**, action tool names are readable ASCII forms of the configur
 
 | Setting | What Grok gets |
 | --- | --- |
-| Selected entities | Current entity ID, friendly name, state and optional unit; other attributes are not exposed |
+| Selected entities | Current entity ID, friendly name, state and optional unit. Other attributes stay hidden unless generic entity tools are enabled |
 | Named action | One MCP tool that runs the exact sequence you configured |
 | Action description | A description to help Grok choose the correct tool |
+| Generic entity tools | Optional. Off until an administrator enables them. See below |
 
-Grok cannot supply another target, service, template or variable to a tool. The named action runs with the capabilities of HA's script engine, so its configured sequence determines its actual reach. It may act on entities that are not in the reading list.
+A named action does not accept another target, service, template or variable. It runs with the capabilities of HA's script engine, so its configured sequence determines its actual reach. It may act on entities that are not in the reading list.
 
 Examples you can paste into the action editor's YAML mode (replace example entity IDs):
 
@@ -99,6 +100,21 @@ Put longer workflows and their conditions in existing scripts or automations. Th
 
 The connector supports up to 64 reading entities and 64 named actions. Each sequence is limited to 100 top-level steps and 64 KiB of JSON configuration.
 
+## Optional generic entity tools
+
+Those two limits are the whole exposure for a default install. A house with more devices than 64 readable entities, or devices Grok must address by `entity_id` (several thermostats, lights, media players, fans, covers), cannot be covered by empty-argument named actions alone.
+
+**Configure → Generic entity tools** adds one opt-in, default off. Turning it on or off is a permission change: existing Grok access is revoked unless **Keep access after changes** is enabled, and the consent page says that generic tools are on. Named actions and the selected-entity list are unchanged. Upgrading does not enable the option and does not revoke access.
+
+When the option is on, Grok gets:
+
+- `entities_status` lists entities in this Home Assistant instance. With no arguments it returns entity id, name, domain, state, unit and area. Pass `domain` or `entity_id` to narrow the list and include a small allowlist of attributes (setpoint, brightness, volume, position, and similar). `conversation`, `tts` and `event` entities are omitted. The list is capped; a truncated result says so, and a domain filter is the way to continue.
+- Twelve tools that take an `entity_id` and call one fixed service: `turn_on`, `turn_off`, `toggle`, `set_light`, `set_climate`, `set_cover`, `set_fan`, `control_media`, `set_number`, `select_option`, `press_button`, `todo_add_item`.
+
+Each tool allows only specific domains. The entity must already exist. `update`, `notify`, `tts`, `conversation` and `event` cannot be called, so these tools cannot install firmware or send a notification. `turn_on` on an automation enables it and does not trigger it; triggering an automation stays a named action. `input_number` and `input_select` call their own services. A returned success does not confirm a physical effect. Uncertain execution is not retried automatically. An unknown entity is rejected before a service call.
+
+Leave the option off when the selected entities and named actions are enough. Enable it only for an administrator who wants Grok to operate the rest of the house, and read the consent text before pairing.
+
 ## Pair Grok
 
 1. Open **Configure → Pairing code** in this integration. HA displays the exact MCP URL and a one-time code valid for ten minutes.
@@ -121,7 +137,7 @@ Use a hostname you control, publicly reachable by the Grok client, with a certif
 
 The integration checks URL syntax, not DNS resolution, certificate validity or public reachability. IP literals, localhost/single-label names, credentials and paths are rejected. A terminal slash and explicit port 443 are normalized; other ports remain part of the OAuth issuer, resource and allowed Origin. Use trusted applications on the same hostname, since browser cookies are scoped to a hostname rather than a port. Changing the configured origin invalidates the resource binding of existing grants and requires new pairing. Existing Nabu Casa configurations retain the same canonical origin and credentials. See the [security assessment](docs/SECURITY-ASSESSMENT-2026-10-05.md).
 
-Changing the reading list or any action, including its name/description or sequence, **revokes existing connector access** by default. Create a new pairing code and reconnect Grok. To keep existing grants instead, enable **Configure → Keep access after changes**: already-paired clients inherit the updated permissions, including newly added entities and actions, without pairing again. Removed entities and actions become unavailable. Active MCP sessions are invalidated; the client must initialize a new session to reload its tools. Unfinished authorizations, unredeemed authorization codes and unused pairing codes are canceled on policy changes even when existing grants are preserved. Changing only the language or an action icon preserves access either way. **Configure → Revoke Grok access** invalidates access/refresh tokens and pending authorization; approved OAuth client metadata remains available for reauthorization.
+Changing the reading list, any action (including its name, description or sequence), or the generic entity tools option **revokes existing connector access** by default. Create a new pairing code and reconnect Grok. To keep existing grants instead, enable **Configure → Keep access after changes**: already-paired clients inherit the updated permissions, including newly added entities, actions and generic tools, without pairing again. Removed entities and actions become unavailable. Active MCP sessions are invalidated; the client must initialize a new session to reload its tools. Unfinished authorizations, unredeemed authorization codes and unused pairing codes are canceled on policy changes even when existing grants are preserved. Changing only the language or an action icon preserves access either way. **Configure → Revoke Grok access** invalidates access/refresh tokens and pending authorization; approved OAuth client metadata remains available for reauthorization.
 
 ## Languages
 

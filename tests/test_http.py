@@ -249,6 +249,21 @@ class MCPSessionTests(unittest.IsolatedAsyncioTestCase):
         for private in (name, 'private_garage_action', 'action_'+'a'*32, 'PRIVATE_UNKNOWN_TOOL', session):
             self.assertNotIn(private, log)
 
+    async def test_generic_tool_diagnostics_do_not_record_the_target(self):
+        async def run_service(domain, service, data):
+            self.executed.append((domain, service))
+        self.gateway.service_runner = run_service
+        session = await self.initialize()
+        with self.assertLogs(diagnostics._LOGGER, level='INFO') as captured:
+            response = await self.view.post(self.request({'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call',
+                'params': {'name': 'turn_on', 'arguments': {'entity_id': 'light.private_kitchen'}}}, session=session))
+        self.assertNotIn('error', json.loads(response.text))
+        log = '\n'.join(captured.output)
+        self.assertIn('"tool":"generic_tool"', log)
+        self.assertNotIn('light.private_kitchen', log)
+        self.assertNotIn('private_kitchen', response.text)
+        self.assertEqual(self.executed, [('homeassistant', 'turn_on')])
+
     async def test_unknown_and_foreign_sessions_fail_before_any_action(self):
         session = await self.initialize()
         with self.assertRaises(web.HTTPNotFound):

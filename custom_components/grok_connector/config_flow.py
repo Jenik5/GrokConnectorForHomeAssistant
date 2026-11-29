@@ -88,7 +88,8 @@ class GrokOptionsFlow(EntitySteps,config_entries.OptionsFlow):
         if DOMAIN not in self.hass.data:
             return self.async_abort(reason='not_loaded')
         self._draft = copy.deepcopy(dict(self.config_entry.options or self.config_entry.data))
-        return self.async_show_menu(step_id='init',menu_options=['entities','actions','language','access','pair','revoke'])
+        return self.async_show_menu(step_id='init',menu_options=[
+            'entities','actions','generic','language','access','pair','revoke'])
     async def async_step_actions(self,user_input=None):
         errors = {}
         shown = self._draft.get('actions',[])
@@ -125,6 +126,13 @@ class GrokOptionsFlow(EntitySteps,config_entries.OptionsFlow):
                     'description':{'selector':selector.TextSelector()},
                     'sequence':{'required':True,'selector':selector.ActionSelector()},
                 })),
+        }))
+    async def async_step_generic(self,user_input=None):
+        if user_input is not None:
+            self._draft['generic_tools'] = user_input.get('generic_tools') is True
+            return self.async_create_entry(title='',data=copy.deepcopy(self._draft))
+        return self.async_show_form(step_id='generic',data_schema=vol.Schema({
+            vol.Required('generic_tools',default=self._draft.get('generic_tools') is True):selector.BooleanSelector(),
         }))
     async def async_step_language(self,user_input=None):
         runtime = self.hass.data.get(DOMAIN)

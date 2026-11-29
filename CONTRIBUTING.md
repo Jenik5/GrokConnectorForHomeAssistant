@@ -15,7 +15,7 @@ Run `python -m unittest discover -s tests -v` and `python tools/check_package.py
 
 Keep authorization independent of HA tokens. Do not relax callback/resource/PKCE/cookie checks to work around a client failure. Extend regression tests for any changed authentication or revocation behavior. Never log secrets, callback URLs, action sequences or household identifiers.
 
-Do not accept arbitrary action arguments from an MCP client unless a separately reviewed permission model explicitly constrains them. Existing named actions have fixed targets/data/sequences authored by the administrator.
+Do not accept arbitrary action arguments from an MCP client unless a separately reviewed permission model explicitly constrains them. Existing named actions have fixed targets/data/sequences authored by the administrator. The opt-in generic entity tools are that exception: they accept an `entity_id` and a fixed field set, only for allowlisted domains, and they stay off until an administrator enables them. Do not widen those schemas or domain lists without the same review.
 
 ## Packaging
 

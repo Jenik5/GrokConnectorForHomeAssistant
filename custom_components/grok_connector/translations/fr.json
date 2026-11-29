@@ -33,6 +33,7 @@
         "menu_options": {
           "entities": "Entités sélectionnées",
           "actions": "Actions",
+          "generic": "Outils d’entités génériques",
           "language": "Langue des outils MCP",
           "access": "Conserver l’accès après les modifications",
           "pair": "Code d’association",
@@ -51,6 +52,13 @@
           "actions": "Actions accessibles à Grok"
         }
       },
+      "generic": {
+        "title": "Outils d’entités génériques",
+        "description": "Désactivé par défaut. Lorsqu’il est activé, Grok peut lire des entités au-delà de la liste sélectionnée et appeler un ensemble fixe de services sur une entité qui existe déjà : allumer ou éteindre, basculer, régler une lumière, un climatiseur, un volet, un ventilateur ou un lecteur multimédia, définir un nombre, choisir une option, appuyer sur un bouton ou ajouter un élément de liste. Chaque appel reçoit un entity_id. Les mises à jour de micrologiciel, les notifications et les entités conversation, synthèse vocale et event ne peuvent pas être appelées. Les actions nommées restent inchangées. Activer ou désactiver cette option révoque l’accès de Grok, sauf si Conserver l’accès après les modifications est activé. La page de consentement indique l’accès élargi.",
+        "data": {
+          "generic_tools": "Autoriser les outils d’entités génériques"
+        }
+      },
       "language": {
         "title": "Langue des outils MCP",
         "data": {
@@ -59,7 +67,7 @@
       },
       "access": {
         "title": "Conserver l’accès de Grok après les modifications",
-        "description": "Lorsque cette option est activée, modifier les entités sélectionnées ou les actions ne révoque pas l’accès de Grok : Grok reçoit les nouvelles listes lors de sa prochaine session MCP, sans nouveau code d’association. Lorsqu’elle est désactivée (par défaut), toute modification de ce type révoque l’accès et Grok doit être associé à nouveau. Seul un administrateur de Home Assistant peut modifier ces options. Les associations existantes autorisent également les entités et les actions ajoutées par la suite.",
+        "description": "Lorsque cette option est activée, modifier les entités sélectionnées ou les actions ne révoque pas l’accès de Grok : Grok reçoit les nouvelles listes lors de sa prochaine session MCP, sans nouveau code d’association. Lorsqu’elle est désactivée (par défaut), toute modification de ce type révoque l’accès et Grok doit être associé à nouveau. Seul un administrateur de Home Assistant peut modifier ces options. Les associations existantes autorisent également les entités et les actions ajoutées par la suite. L’activation ou la désactivation des outils d’entités génériques est traitée de la même façon.",
         "data": {
           "preserve_access": "Conserver l’accès de Grok lors des modifications des entités ou des actions"
         }
