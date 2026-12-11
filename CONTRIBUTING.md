@@ -15,7 +15,7 @@ Run `python -m unittest discover -s tests -v` and `python tools/check_package.py
 
 Keep authorization independent of HA tokens. Do not relax callback/resource/PKCE/cookie checks to work around a client failure. Extend regression tests for any changed authentication or revocation behavior. Never log secrets, callback URLs, action sequences or household identifiers.
 
-Do not accept arbitrary action arguments from an MCP client unless a separately reviewed permission model explicitly constrains them. Existing named actions have fixed targets/data/sequences authored by the administrator.
+Named actions may accept only the administrator-declared bounded parameters documented in docs/ACTION-PARAMETERS.md. Keep strict scalar/enum validation and reject templated routing in parameterized sequences, including nested and legacy forms. Parameter-free actions retain empty arguments. Do not add arbitrary targets, services, whole-data templates or unconstrained strings to MCP input. Called HA scripts/services remain administrator code; they must not use a supplied value as a target or service selector.
 
 ## Packaging
 

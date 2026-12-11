@@ -23,7 +23,8 @@ class FakeScript:
         self.hass, self.sequence = hass, sequence
         self.stopped, self.unloaded = 0, False
 
-    async def async_run(self, *, context):
+    async def async_run(self, run_variables=None, *, context):
+        self.hass.run_variables = getattr(self.hass, 'run_variables', []) + [copy.deepcopy(run_variables)]
         self.hass.executed.append(copy.deepcopy(self.sequence))
         return getattr(self.hass, 'script_result', None)
 
@@ -157,6 +158,24 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.runtime.authority.grok_bot)
         self.assertTrue(self.runtime.principal_active(self.principal))
         self.assertEqual(self.runtime.policy.readable, ('sensor.added',))
+
+    async def test_parameter_values_are_passed_to_ha_without_replacing_fixed_sequence(self):
+        spec={'brightness':{'type':'integer','minimum':0,'maximum':100,'default':100}}
+        item={**action(),'parameters':spec}
+        self.entry.options={**self.entry.data,'actions':[item],'preserve_access':True}
+        await self.runtime.apply_options(self.entry)
+        session=self.runtime.gateway.open_session(self.principal)
+        await self.runtime.gateway.rpc({'jsonrpc':'2.0','id':1,'method':'tools/call',
+            'params':{'name':'action_'+'a'*32,'arguments':{'brightness':66}}},self.principal,session=session)
+        self.assertEqual(self.hass.run_variables[-1],{'brightness':66})
+        self.assertEqual(self.hass.executed[-1],action()['sequence'])
+        # Changing a parameter schema remains a permission change by default.
+        self.entry.options={**self.entry.data,'actions':[item]}
+        self.entry.options['actions'][0]['parameters']['brightness']['maximum']=90
+        self.entry.options['actions'][0]['parameters']['brightness']['default']=90
+        await self.runtime.apply_options(self.entry)
+        self.assertFalse(self.runtime.principal_active(self.principal))
+        self.assertEqual(self.runtime.gateway.replies,{})
 
     async def test_language_change_preserves_access_and_action_objects(self):
         scripts = self.runtime.scripts

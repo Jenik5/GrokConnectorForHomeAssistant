@@ -20,7 +20,8 @@
     "error": {
       "invalid_url": "Saisissez uniquement une origine HTTPS avec un nom d’hôte et un port facultatif, sans identifiants, chemin, paramètres de requête ni fragment.",
       "invalid_selection": "Sélectionnez au maximum 64 entités.",
-      "invalid_action": "Saisissez un nom, une description facultative et une séquence d’actions Home Assistant valide et non vide."
+      "invalid_action": "Saisissez un nom, une description facultative et une séquence d’actions Home Assistant valide et non vide.",
+      "invalid_parameters": "Utilisez des nombres avec minimum/maximum, des booléens ou des choix textuels enum. Les cibles et services doivent être fixes ; les modèles de routage et de données complètes sont interdits."
     },
     "abort": {
       "already_configured": "Le connecteur est déjà configuré."
@@ -84,7 +85,8 @@
     "error": {
       "invalid_url": "Saisissez uniquement une origine HTTPS avec un nom d’hôte et un port facultatif, sans identifiants, chemin, paramètres de requête ni fragment.",
       "invalid_selection": "Sélectionnez au maximum 64 entités.",
-      "invalid_action": "Saisissez un nom, une description facultative et une séquence d’actions Home Assistant valide et non vide."
+      "invalid_action": "Saisissez un nom, une description facultative et une séquence d’actions Home Assistant valide et non vide.",
+      "invalid_parameters": "Utilisez des nombres avec minimum/maximum, des booléens ou des choix textuels enum. Les cibles et services doivent être fixes ; les modèles de routage et de données complètes sont interdits."
     },
     "abort": {
       "not_loaded": "Le connecteur n’est pas en cours d’exécution. Activez-le et réessayez.",
@@ -106,6 +108,9 @@
         },
         "icon": {
           "name": "Icône"
+        },
+        "parameters": {
+          "name": "Paramètres (facultatif)"
         }
       },
       "options": {

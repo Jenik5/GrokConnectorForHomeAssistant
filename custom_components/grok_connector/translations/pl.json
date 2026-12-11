@@ -20,7 +20,8 @@
     "error": {
       "invalid_url": "Podaj wyłącznie adres HTTPS z nazwą hosta i opcjonalnym portem, bez danych logowania, ścieżki, parametrów i fragmentu.",
       "invalid_selection": "Wybierz najwyżej 64 encje.",
-      "invalid_action": "Podaj nazwę, opcjonalny opis i prawidłową niepustą sekwencję akcji Home Assistant."
+      "invalid_action": "Podaj nazwę, opcjonalny opis i prawidłową niepustą sekwencję akcji Home Assistant.",
+      "invalid_parameters": "Użyj liczb z minimum/maximum, wartości logicznych lub wyboru tekstowego enum. Cele i usługi muszą być stałe; szablony wyboru celu, usługi i całej mapy danych są niedozwolone."
     },
     "abort": {
       "already_configured": "Konektor jest już skonfigurowany."
@@ -84,7 +85,8 @@
     "error": {
       "invalid_url": "Podaj wyłącznie adres HTTPS z nazwą hosta i opcjonalnym portem, bez danych logowania, ścieżki, parametrów i fragmentu.",
       "invalid_selection": "Wybierz najwyżej 64 encje.",
-      "invalid_action": "Podaj nazwę, opcjonalny opis i prawidłową niepustą sekwencję akcji Home Assistant."
+      "invalid_action": "Podaj nazwę, opcjonalny opis i prawidłową niepustą sekwencję akcji Home Assistant.",
+      "invalid_parameters": "Użyj liczb z minimum/maximum, wartości logicznych lub wyboru tekstowego enum. Cele i usługi muszą być stałe; szablony wyboru celu, usługi i całej mapy danych są niedozwolone."
     },
     "abort": {
       "not_loaded": "Konektor nie działa. Włącz go i spróbuj ponownie.",
@@ -106,6 +108,9 @@
         },
         "icon": {
           "name": "Ikona"
+        },
+        "parameters": {
+          "name": "Parametry (opcjonalne)"
         }
       },
       "options": {

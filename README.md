@@ -9,7 +9,7 @@
 
 ![Connector icon](custom_components/grok_connector/brand/icon.png)
 
-The latest stable release is **2026.12.11.1**. It fixes Grok Bot pairing when Cursor redirects its callback from `www.cursor.com` to `cursor.com`. See the [release notes](https://github.com/Jenik5/GrokConnectorForHomeAssistant/releases/tag/2026.12.11.1).
+The latest stable release is **2026.12.11.2**. It adds bounded parameters to administrator-defined actions while keeping their services and targets fixed. See the [release notes](https://github.com/Jenik5/GrokConnectorForHomeAssistant/releases/tag/2026.12.11.2).
 
 A community MCP server for Grok, with independent OAuth credentials and an explicit choice of Home Assistant entities and actions. The first stable release is **2026.10.4.1**, based on the tested 0.1.0b7 connector. It includes the fix for request-ID collisions between separate Grok MCP sessions, such as turning a light on and then off. Action icons refresh immediately after saving
 the action editor. Both configuration lists use a scroll container from the start,
@@ -40,7 +40,7 @@ This is an independent integration, not the official Home Assistant MCP Server o
 Install the published release through HACS:
 
 1. In HACS, open **Custom repositories** and add `https://github.com/Jenik5/GrokConnectorForHomeAssistant` as an **Integration**.
-2. Download **2026.12.11.1** or a later stable release. Stable releases do not require beta versions to be enabled in HACS.
+2. Download **2026.12.11.2** or a later stable release. Stable releases do not require beta versions to be enabled in HACS.
 3. Restart Home Assistant to load the newly installed Python integration.
 4. Open **Settings → Devices & services → Add integration → Grok Connector**.
 5. Enter your public HTTPS origin, for example `https://your-instance.ui.nabu.casa` or `https://ha.example.org:8125`, and choose the MCP language. Enter only the origin, without credentials, a path, query or fragment.
@@ -63,7 +63,7 @@ From **2026.10.5.2**, action tool names are readable ASCII forms of the configur
 | Named action | One MCP tool that runs the exact sequence you configured |
 | Action description | A description to help Grok choose the correct tool |
 
-Grok cannot supply another target, service, template or variable to a tool. The named action runs with the capabilities of HA's script engine, so its configured sequence determines its actual reach. It may act on entities that are not in the reading list.
+Grok cannot supply another target, service or template. An action can accept only its explicitly declared, bounded parameter values. The named action runs with the capabilities of HA's script engine, so its configured sequence determines its actual reach. It may act on entities that are not in the reading list.
 
 Examples you can paste into the action editor's YAML mode (replace example entity IDs):
 
@@ -98,6 +98,15 @@ The `skip_condition` setting is your choice. HA's trigger action can bypass auto
 Put longer workflows and their conditions in existing scripts or automations. The connector serializes its own action sequences; an inline delay or wait delays subsequent connector commands until the sequence returns. The `script.turn_on` example starts the separate HA script and returns; later revocation does not undo already started external scripts or physical effects.
 
 The connector supports up to 64 reading entities and 64 named actions. Each sequence is limited to 100 top-level steps and 64 KiB of JSON configuration.
+
+## Bounded action parameters
+
+An individual named action may declare optional **Parameters** in its editor.
+Use numbers with explicit bounds, booleans or a fixed text enum; for example one
+light action can accept any integer brightness from 0 to 100. Its service and
+target remain administrator-defined literals. Without a declaration, actions
+still accept no arguments, and `entities_status` remains read-only with no arguments.
+See [setup examples, validation and routing rules](docs/ACTION-PARAMETERS.md).
 
 ## Script response data
 

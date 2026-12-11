@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2026.12.11.2 — 2026-12-11
+
+- Add administrator-declared bounded parameters for individual named actions ([issue #17](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/17), based on meli-san's proposal). Support numbers/integers with explicit minimum/maximum, booleans and text chosen from an administrator-defined enum; at most eight parameters and 16 KiB of declarations per action.
+- Advertise parameter schemas to Grok, strictly validate values and pass only declared values/defaults as HA script variables. Existing actions and `entities_status` still reject nonempty arguments unless parameters were explicitly declared for that action.
+- Require fixed routing in parameterized sequences: reject templated services, targets, response-variable names, action lists, routing fields in data and whole-data templates, including nested blocks and legacy `service_template`.
+- Bind cached request replies to the stable action plus normalized argument values. Equivalent defaults/aliases reuse the reply; conflicting values under the same request ID are rejected without another execution.
+- Add native optional Parameters fields and validation errors in all nine languages, examples and security documentation. Parameter changes follow existing permission-change/revocation rules. No whole-house or generic tools are introduced.
+
 ## 2026.12.11.1 — 2026-12-11
 
 - Fix [issue #16](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/16): allow the verified HTTPS redirect from Cursor's registered `www.cursor.com` callback to `cursor.com` in the pairing page's CSP. This exception applies only to Cursor web callbacks with Grok Bot mode enabled.
