@@ -247,3 +247,21 @@ Local validation: **140 Python tests**, **5 JavaScript tests**, package/syntax
 checks and nine-language parity. See the [scoped security review](SECURITY-ASSESSMENT-2026-11-29.md).
 No maintainer live HA/Grok Bot/Tesla/Tailscale acceptance or live deployment was
 performed; the issue reporter's patched setup remains separate evidence.
+
+
+## Cursor CSP redirect fix 2026.12.11.1 (issue #16)
+
+An anonymous HEAD request to the public registered Cursor agents callback on
+2026-12-11 returned HTTP 308 from `https://www.cursor.com` to
+`https://cursor.com`, followed by HTTP 200. No credentials or OAuth codes were
+sent. A new served-form regression failed on the old CSP before the fix.
+
+The fix permits only that additional HTTPS origin, only for opted-in Cursor
+web callbacks. Regressions verify both Cursor callback forms and all existing
+CSP protections, unchanged ordinary/loopback forms and continued rejection of
+the apex/deep-link URLs as new OAuth redirect URIs. The public redirect probe
+does not constitute a complete live Grok Bot pairing or desktop hand-off test.
+
+Local validation: **143 Python tests**, **5 JavaScript tests**, package and
+JavaScript syntax checks. No HA/Grok/Tesla deployment or physical-device action
+was performed. The feature proposal in issue #17 was inspected but not applied.

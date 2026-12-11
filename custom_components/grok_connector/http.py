@@ -40,8 +40,14 @@ def form_headers_for_callback(callback, *, grok_bot=False):
     if len(host) > 253 or not re.fullmatch(label + r"(?:\." + label + r")*", host):
         raise OAuthError("invalid_client")
     origin = parsed.scheme + "://" + host + (":" + str(parsed.port) if parsed.port is not None else "")
+    # Cursor's registered www callback redirects to its canonical apex host.
+    # Chrome enforces form-action across that redirect chain. This is only a
+    # navigation allowance; the OAuth redirect URI allowlist stays unchanged.
+    form_destinations = origin
+    if grok_bot is True and host == "www.cursor.com":
+        form_destinations += " https://cursor.com"
     return {**FORM_HEADERS, "Content-Security-Policy":
-            "default-src 'none'; style-src " + STYLE_SOURCE + "; form-action 'self' " + origin +
+            "default-src 'none'; style-src " + STYLE_SOURCE + "; form-action 'self' " + form_destinations +
             "; base-uri 'none'; frame-ancestors 'none'"}
 
 

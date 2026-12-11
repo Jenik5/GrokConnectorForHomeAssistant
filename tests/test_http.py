@@ -386,6 +386,40 @@ class HTTPDiagnosticsTests(unittest.IsolatedAsyncioTestCase):
                 self.params.update(client_id=self.client, redirect_uri=uri)
                 await self.test_successful_flow_is_correlated_without_logging_any_credentials()
 
+    async def test_cursor_web_form_csp_allows_the_verified_apex_redirect(self):
+        self.authority.set_grok_bot(True)
+        for path in ('agents', 'bot'):
+            uri = 'https://www.cursor.com/'+path+'/mcp/oauth/callback'
+            client = self.authority.register({'redirect_uris':[uri]})['client_id']
+            response = await self.view.get(Request(method='GET', query={**self.params,
+                'client_id':client, 'redirect_uri':uri}))
+            self.assertEqual(response.status, 200)
+            directives = dict(item.strip().split(' ', 1) for item in
+                response.headers['Content-Security-Policy'].split(';') if item.strip())
+            self.assertEqual(directives['form-action'].split(),
+                ["'self'", 'https://www.cursor.com', 'https://cursor.com'])
+            self.assertEqual(directives['default-src'], "'none'")
+            self.assertEqual(directives['base-uri'], "'none'")
+            self.assertEqual(directives['frame-ancestors'], "'none'")
+            self.assertEqual(directives['style-src'], namespace['STYLE_SOURCE'])
+
+    def test_cursor_redirect_exception_does_not_expand_other_form_destinations(self):
+        headers = namespace['form_headers_for_callback']
+        for uri, enabled in (('https://grok.com/callback', False),
+                             ('https://grok.com/callback', True),
+                             ('http://localhost:8787/callback', True),
+                             ('http://127.0.0.1:8787/callback', True)):
+            with self.subTest(uri=uri):
+                csp = headers(uri, grok_bot=enabled)['Content-Security-Policy']
+                self.assertNotIn('https://cursor.com', csp)
+                self.assertNotIn('grokbot:', csp)
+                self.assertNotIn('*', csp)
+        for uri in ('https://www.cursor.com/agents/mcp/oauth/callback',
+                    'https://cursor.com/agents/mcp/oauth/callback',
+                    'https://www.cursor.com.evil.example/agents/mcp/oauth/callback'):
+            with self.subTest(uri=uri), self.assertRaises(security.OAuthError):
+                headers(uri)
+
     async def test_bot_form_csp_uses_only_the_exact_loopback_origin(self):
         self.authority.set_grok_bot(True)
         for uri in security.BOT_CALLBACKS:

@@ -25,6 +25,11 @@ registration fails. Authorization and token exchange must still use the exact
 registered redirect URI. PKCE S256, audience/resource validation, the one-time
 pairing code and transaction cookie remain required. Pairing-page CSP permits
 the actual HTTP origin only for the two exact loopback callbacks above.
+For the two registered Cursor web callbacks, the form CSP also permits
+`https://cursor.com`, because Cursor redirects its `www` host to that canonical
+host. This is a form-navigation permission only: the apex URL is not accepted as
+a new OAuth redirect URI. Other forms, custom schemes and loopback destinations
+are not broadened by this exception.
 
 ## Restart, expiry and disabling
 

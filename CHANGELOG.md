@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2026.12.11.1 — 2026-12-11
+
+- Fix [issue #16](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/16): allow the verified HTTPS redirect from Cursor's registered `www.cursor.com` callback to `cursor.com` in the pairing page's CSP. This exception applies only to Cursor web callbacks with Grok Bot mode enabled.
+- Preserve the exact OAuth redirect URI allowlist, PKCE/resource/cookie checks, existing grants and selected entity/action permissions. Other forms keep their existing destinations; no custom URL schemes or extra loopback destinations are added.
+- Add three regressions for the served form CSP, unaffected forms and rejection of the CSP bridge origin as an OAuth redirect URI. Action parameters requested in #17 are not included.
+
 ## 2026.11.29.1 — 2026-11-29
 
 - Add optional Grok Bot OAuth compatibility ([issue #14](https://github.com/Jenik5/GrokConnectorForHomeAssistant/issues/14)), off by default. Configure → Grok Bot enables four exact Cursor web/loopback callbacks. Unsupported redirect URIs are omitted from mixed registration lists only in this mode; an empty accepted list is rejected.

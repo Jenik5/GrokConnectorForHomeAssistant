@@ -93,6 +93,15 @@ class BotTests(unittest.TestCase):
             expired.begin(expiring)
         self.assertEqual(security.OAuthAuthority(BASE).snapshot()['clients'], {})
 
+    def test_cursor_csp_bridge_does_not_become_a_registered_oauth_callback(self):
+        for uri in ('https://cursor.com/agents/mcp/oauth/callback',
+                    'https://cursor.com/bot/mcp/oauth/callback',
+                    'grokbot://oauth/callback'):
+            with self.subTest(uri=uri):
+                self.assertFalse(self.auth.callback_allowed(uri))
+                with self.assertRaises(security.OAuthError):
+                    self.auth.register({'redirect_uris':[uri]})
+
     def test_client_cap_survives_restart_and_expiry_frees_capacity(self):
         for _ in range(64):
             self.auth.register({'redirect_uris':[WEB]})
