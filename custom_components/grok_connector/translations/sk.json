@@ -20,7 +20,8 @@
     "error": {
       "invalid_url": "Zadajte samotnú HTTPS adresu s názvom hostiteľa a voliteľným portom, bez prihlasovacích údajov, cesty, parametrov a fragmentu.",
       "invalid_selection": "Vyberte najviac 64 entít.",
-      "invalid_action": "Zadajte názov, voliteľný popis a platnú neprázdnu sekvenciu akcií Home Assistantu."
+      "invalid_action": "Zadajte názov, voliteľný popis a platnú neprázdnu sekvenciu akcií Home Assistantu.",
+      "invalid_parameters": "Použite čísla s hranicami minimum/maximum, áno/nie alebo textový výber enum. Ciele a služby musia byť pevné; šablóny pre smerovanie a celú mapu dát nie sú povolené."
     },
     "abort": {
       "already_configured": "Konektor je už nakonfigurovaný."
@@ -84,7 +85,8 @@
     "error": {
       "invalid_url": "Zadajte samotnú HTTPS adresu s názvom hostiteľa a voliteľným portom, bez prihlasovacích údajov, cesty, parametrov a fragmentu.",
       "invalid_selection": "Vyberte najviac 64 entít.",
-      "invalid_action": "Zadajte názov, voliteľný popis a platnú neprázdnu sekvenciu akcií Home Assistantu."
+      "invalid_action": "Zadajte názov, voliteľný popis a platnú neprázdnu sekvenciu akcií Home Assistantu.",
+      "invalid_parameters": "Použite čísla s hranicami minimum/maximum, áno/nie alebo textový výber enum. Ciele a služby musia byť pevné; šablóny pre smerovanie a celú mapu dát nie sú povolené."
     },
     "abort": {
       "not_loaded": "Konektor nebeží. Zapnite ho a skúste to znova.",
@@ -106,6 +108,9 @@
         },
         "icon": {
           "name": "Ikona"
+        },
+        "parameters": {
+          "name": "Parametre (voliteľné)"
         }
       },
       "options": {

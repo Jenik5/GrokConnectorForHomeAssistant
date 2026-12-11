@@ -38,9 +38,13 @@ class Runtime:
             state = hass.states.get(entity)
             return state.attributes.get(attribute) if state else None
 
-        async def run_action(action_id):
+        async def run_action(action_id, variables=None):
             script = self.scripts[action_id]
-            result = await script.async_run(context=Context())
+            # Validated, declared parameters become script variables only.
+            if variables:
+                result = await script.async_run(run_variables=variables,context=Context())
+            else:
+                result = await script.async_run(context=Context())
             return script_response(result, script.sequence)
 
         self.gateway = Gateway(read_state,run_action,self.policy,catalogs,self.language,

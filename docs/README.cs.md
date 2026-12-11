@@ -23,6 +23,14 @@ Grok může vyvolat připravenou sekvenci, nemůže jí podstrčit jiný cíl an
 
 Od verze `2026.10.5.2` mají nástroje akcí čitelné názvy: například `Otevřít bránu` se nabídne jako `otevrit_branu`. Shodné a rezervované názvy se bezpečně odliší příponou. Původní identifikátory zůstávají funkční; aktualizace sama nevyžaduje nové párování. Klient může zobrazovat staré názvy do obnovení seznamu nástrojů. Přejmenování akce dál vyžaduje nové párování.
 
+## Omezené parametry akcí
+
+V editoru konkrétní akce lze vyplnit volitelné pole **Parametry**. Podporuje čísla
+s explicitními mezemi `minimum`/`maximum`, ano/ne a textový výběr `enum`.
+Například jediná akce pro světlo může přijímat jas 0–100; služba a cílová entita
+zůstávají pevně zadané administrátorem. Bez deklarace parametrů akce nepřijímá
+žádné argumenty. [Příklady a pravidla](ACTION-PARAMETERS.md) jsou v angličtině.
+
 ## Návratová data skriptů
 
 Akce mohou předat Grokovi data vrácená skriptem, například `success`, `code`

@@ -77,6 +77,18 @@ class OptionsTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result['data']['actions'], [action()])
             self.assertEqual(result['data']['read_entities'], [])
 
+    async def test_bounded_parameters_are_saved_and_dynamic_targets_leave_draft_unchanged(self):
+        spec={'brightness':{'type':'integer','minimum':0,'maximum':100,'default':100}}
+        item={**action(),'parameters':spec}
+        result=await self.flow.async_step_actions({'actions':[item]})
+        self.assertEqual(result['data']['actions'],[item])
+        form=await self.flow.async_step_actions()
+        self.assertIn('parameters',form['data_schema']['actions'].config['fields'])
+        invalid={**item,'sequence':[{'action':'{{ brightness }}'}]}
+        result=await self.flow.async_step_actions({'actions':[invalid]})
+        self.assertEqual(result['errors'],{'base':'invalid_parameters'})
+        self.assertEqual(self.flow._draft['actions'],[item])
+
     async def test_entity_selector_has_no_domain_restrictions(self):
         result = await self.flow.async_step_entities()
         self.assertEqual(result['data_schema']['read_entities'].config, {'multiple': True})

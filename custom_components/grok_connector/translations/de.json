@@ -20,7 +20,8 @@
     "error": {
       "invalid_url": "Geben Sie nur eine HTTPS-Adresse mit Hostname und optionalem Port ein, ohne Zugangsdaten, Pfad, Parameter oder Fragment.",
       "invalid_selection": "Wählen Sie höchstens 64 Entitäten aus.",
-      "invalid_action": "Geben Sie einen Namen, eine optionale Beschreibung und eine gültige, nicht leere Home-Assistant-Aktionssequenz ein."
+      "invalid_action": "Geben Sie einen Namen, eine optionale Beschreibung und eine gültige, nicht leere Home-Assistant-Aktionssequenz ein.",
+      "invalid_parameters": "Verwenden Sie Zahlen mit minimum/maximum, boolesche Werte oder Textauswahlen mit enum. Ziele und Dienste müssen feststehen; Vorlagen für Ziele, Dienste oder die gesamte Datenstruktur sind nicht erlaubt."
     },
     "abort": {
       "already_configured": "Der Connector ist bereits konfiguriert."
@@ -84,7 +85,8 @@
     "error": {
       "invalid_url": "Geben Sie nur eine HTTPS-Adresse mit Hostname und optionalem Port ein, ohne Zugangsdaten, Pfad, Parameter oder Fragment.",
       "invalid_selection": "Wählen Sie höchstens 64 Entitäten aus.",
-      "invalid_action": "Geben Sie einen Namen, eine optionale Beschreibung und eine gültige, nicht leere Home-Assistant-Aktionssequenz ein."
+      "invalid_action": "Geben Sie einen Namen, eine optionale Beschreibung und eine gültige, nicht leere Home-Assistant-Aktionssequenz ein.",
+      "invalid_parameters": "Verwenden Sie Zahlen mit minimum/maximum, boolesche Werte oder Textauswahlen mit enum. Ziele und Dienste müssen feststehen; Vorlagen für Ziele, Dienste oder die gesamte Datenstruktur sind nicht erlaubt."
     },
     "abort": {
       "not_loaded": "Der Connector läuft nicht. Aktivieren Sie ihn und versuchen Sie es erneut.",
@@ -106,6 +108,9 @@
         },
         "icon": {
           "name": "Symbol"
+        },
+        "parameters": {
+          "name": "Parameter (optional)"
         }
       },
       "options": {

@@ -20,7 +20,8 @@
     "error": {
       "invalid_url": "Introduce solo un origen HTTPS con nombre de host y puerto opcional, sin credenciales, ruta, consulta ni fragmento.",
       "invalid_selection": "Elige como máximo 64 entidades.",
-      "invalid_action": "Introduce un nombre, una descripción opcional y una secuencia de acciones de Home Assistant válida y no vacía."
+      "invalid_action": "Introduce un nombre, una descripción opcional y una secuencia de acciones de Home Assistant válida y no vacía.",
+      "invalid_parameters": "Use números con minimum/maximum, booleanos o elecciones de texto enum. Los destinos y servicios deben ser fijos; no se permiten plantillas de enrutamiento ni de todos los datos."
     },
     "abort": {
       "already_configured": "El conector ya está configurado."
@@ -84,7 +85,8 @@
     "error": {
       "invalid_url": "Introduce solo un origen HTTPS con nombre de host y puerto opcional, sin credenciales, ruta, consulta ni fragmento.",
       "invalid_selection": "Elige como máximo 64 entidades.",
-      "invalid_action": "Introduce un nombre, una descripción opcional y una secuencia de acciones de Home Assistant válida y no vacía."
+      "invalid_action": "Introduce un nombre, una descripción opcional y una secuencia de acciones de Home Assistant válida y no vacía.",
+      "invalid_parameters": "Use números con minimum/maximum, booleanos o elecciones de texto enum. Los destinos y servicios deben ser fijos; no se permiten plantillas de enrutamiento ni de todos los datos."
     },
     "abort": {
       "not_loaded": "El conector no se está ejecutando. Actívalo e inténtalo de nuevo.",
@@ -106,6 +108,9 @@
         },
         "icon": {
           "name": "Icono"
+        },
+        "parameters": {
+          "name": "Parámetros (opcional)"
         }
       },
       "options": {

@@ -20,7 +20,8 @@
     "error": {
       "invalid_url": "Zadejte samotnou HTTPS adresu s názvem hostitele a volitelným portem, bez přihlašovacích údajů, cesty, parametrů a fragmentu.",
       "invalid_selection": "Vyberte nejvýše 64 entit.",
-      "invalid_action": "Zadejte název, volitelný popis a platnou neprázdnou sekvenci akcí Home Assistantu."
+      "invalid_action": "Zadejte název, volitelný popis a platnou neprázdnou sekvenci akcí Home Assistantu.",
+      "invalid_parameters": "Použijte čísla s mezemi minimum/maximum, ano/ne nebo textový výběr enum. Cíle a služby musí být pevné; šablony pro směrování a celou mapu dat nejsou povoleny."
     },
     "abort": {
       "already_configured": "Konektor je již nakonfigurovaný."
@@ -84,7 +85,8 @@
     "error": {
       "invalid_url": "Zadejte samotnou HTTPS adresu s názvem hostitele a volitelným portem, bez přihlašovacích údajů, cesty, parametrů a fragmentu.",
       "invalid_selection": "Vyberte nejvýše 64 entit.",
-      "invalid_action": "Zadejte název, volitelný popis a platnou neprázdnou sekvenci akcí Home Assistantu."
+      "invalid_action": "Zadejte název, volitelný popis a platnou neprázdnou sekvenci akcí Home Assistantu.",
+      "invalid_parameters": "Použijte čísla s mezemi minimum/maximum, ano/ne nebo textový výběr enum. Cíle a služby musí být pevné; šablony pro směrování a celou mapu dat nejsou povoleny."
     },
     "abort": {
       "not_loaded": "Konektor neběží. Zapněte jej a zkuste to znovu.",
@@ -106,6 +108,9 @@
         },
         "icon": {
           "name": "Ikona"
+        },
+        "parameters": {
+          "name": "Parametry (volitelné)"
         }
       },
       "options": {

@@ -265,3 +265,18 @@ does not constitute a complete live Grok Bot pairing or desktop hand-off test.
 Local validation: **143 Python tests**, **5 JavaScript tests**, package and
 JavaScript syntax checks. No HA/Grok/Tesla deployment or physical-device action
 was performed. The feature proposal in issue #17 was inspected but not applied.
+
+
+## Bounded action parameters 2026.12.11.2 (issue #17)
+
+Added per-action bounded numeric/Boolean/enum declarations with strict server
+validation, native optional editor fields and nine-language errors. Parameterized
+sequences reject templated routing and dynamic whole-data/action-list structures;
+called HA scripts/services remain trusted administrator code, as documented.
+
+Local checks: **156 Python tests**, **5 JavaScript tests**, package/syntax checks.
+Regressions cover literal/nested/legacy routing, unknown keys, reserved variables,
+strict types/ranges/enums, schema size/Unicode, unchanged parameter-free actions,
+canonical defaults/numeric aliases, concurrent retries, conflicting request IDs,
+HA variable forwarding, permission revocation and HTTP diagnostic privacy.
+No live HA, native-editor, Grok/Tesla or physical-device acceptance was performed.

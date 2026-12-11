@@ -20,7 +20,8 @@
     "error": {
       "invalid_url": "Enter only an HTTPS origin with a hostname and optional port, without credentials, a path, query or fragment.",
       "invalid_selection": "Choose at most 64 entities.",
-      "invalid_action": "Enter a name, an optional description and a valid nonempty Home Assistant action sequence."
+      "invalid_action": "Enter a name, an optional description and a valid nonempty Home Assistant action sequence.",
+      "invalid_parameters": "Use bounded numbers (minimum/maximum), booleans or text choices (enum). Targets and services must be fixed; templated routing and whole-data templates are not allowed."
     },
     "abort": {
       "already_configured": "The connector is already configured."
@@ -84,7 +85,8 @@
     "error": {
       "invalid_url": "Enter only an HTTPS origin with a hostname and optional port, without credentials, a path, query or fragment.",
       "invalid_selection": "Choose at most 64 entities.",
-      "invalid_action": "Enter a name, an optional description and a valid nonempty Home Assistant action sequence."
+      "invalid_action": "Enter a name, an optional description and a valid nonempty Home Assistant action sequence.",
+      "invalid_parameters": "Use bounded numbers (minimum/maximum), booleans or text choices (enum). Targets and services must be fixed; templated routing and whole-data templates are not allowed."
     },
     "abort": {
       "not_loaded": "The connector is not running. Enable it and try again.",
@@ -106,6 +108,9 @@
         },
         "icon": {
           "name": "Icon"
+        },
+        "parameters": {
+          "name": "Parameters (optional)"
         }
       },
       "options": {

@@ -30,7 +30,7 @@ class ActionListSelector(selector.ObjectSelector):
         # HA's form retains extra data on an edited object. IDs are not fields
         # users can edit; validate all visible fields through the native selector.
         super().__call__([{key:item[key] for key in item if key != 'id'
-                          and not (key == 'icon' and item[key] in (None,''))} for item in value])
+                          and not (key in ('icon','parameters') and item[key] in (None,'',{}))} for item in value])
         return value
 
 class EntitySteps:
@@ -100,7 +100,7 @@ class GrokOptionsFlow(EntitySteps,config_entries.OptionsFlow):
                 known_ids = {item['id'] for item in self._draft.get('actions',[])}
                 actions = []
                 for item in shown:
-                    if not isinstance(item,dict) or set(item) - {'id','name','description','sequence','icon'}:
+                    if not isinstance(item,dict) or set(item) - {'id','name','description','sequence','icon','parameters'}:
                         raise PolicyError('invalid_action')
                     if 'id' in item and (not isinstance(item['id'],str) or item['id'] not in known_ids):
                         raise PolicyError('invalid_action')
@@ -111,7 +111,9 @@ class GrokOptionsFlow(EntitySteps,config_entries.OptionsFlow):
                 policy = Policy.from_dict(candidate)
                 for action in policy.actions:
                     await async_validate_actions_config(self.hass,cv.SCRIPT_SCHEMA(action.sequence))
-            except (PolicyError,vol.Invalid):
+            except PolicyError as err:
+                errors['base'] = str(err)
+            except vol.Invalid:
                 errors['base'] = 'invalid_action'
             else:
                 self._draft = candidate
@@ -124,6 +126,7 @@ class GrokOptionsFlow(EntitySteps,config_entries.OptionsFlow):
                     'icon':{'selector':selector.IconSelector(selector.IconSelectorConfig(placeholder='mdi:play'))},
                     'description':{'selector':selector.TextSelector()},
                     'sequence':{'required':True,'selector':selector.ActionSelector()},
+                    'parameters':{'selector':selector.ObjectSelector()},
                 })),
         }))
     async def async_step_language(self,user_input=None):

@@ -8,6 +8,7 @@ import time
 import unicodedata
 from .const import VERSION
 from .i18n import text
+from .policy import PolicyError,parameter_schema,parse_arguments
 
 PROTOCOLS = ('2024-11-05','2025-03-26','2025-06-18','2025-11-25')
 EMPTY_INPUT = {'type':'object','properties':{},'additionalProperties':False}
@@ -114,7 +115,8 @@ class Gateway:
             tools.append({'name':name,
                 'title':action.name,
                 'description':text(self.catalogs,self.language,'tool_action').format(name=action.name,description=action.description),
-                'inputSchema':copy.deepcopy(EMPTY_INPUT),
+                'inputSchema':(parameter_schema(action.parameter_specs) if action.parameters_json != '{}'
+                               else copy.deepcopy(EMPTY_INPUT)),
                 'annotations':{'readOnlyHint':False,'destructiveHint':True,'idempotentHint':False,'openWorldHint':True}})
         return tools
 
@@ -145,7 +147,9 @@ class Gateway:
             result = {'tools':self.tools()}
         elif method == 'tools/call':
             name,arguments = params.get('name'),params.get('arguments',{})
-            if set(params)-{'name','arguments','_meta'} or not isinstance(name,str) or arguments != {}:
+            if set(params)-{'name','arguments','_meta'} or not isinstance(name,str) or not isinstance(arguments,dict):
+                return self.error(request_id,-32602,'Invalid tool parameters')
+            if name == 'entities_status' and arguments != {}:
                 return self.error(request_id,-32602,'Invalid tool parameters')
             if name == 'entities_status':
                 result = content(self.status())
@@ -160,6 +164,13 @@ class Gateway:
                     if name not in actions:
                         return self.error(request_id,-32602,'Action not permitted')
                     action_id = actions[name].id
+                    try:
+                        # Only variables declared by the administrator are accepted;
+                        # actions without declared parameters still require {}.
+                        variables = parse_arguments(actions[name].parameter_specs,arguments)
+                    except PolicyError:
+                        return self.error(request_id,-32602,'Invalid tool parameters')
+                    identity = (action_id,json.dumps(variables,sort_keys=True,ensure_ascii=False,allow_nan=False))
                     now = self.clock()
                     self.replies = {key:value for key,value in self.replies.items() if value[0] > now}
                     # JSON-RPC IDs identify requests within an MCP session, not
@@ -168,12 +179,15 @@ class Gateway:
                     key = (principal,session,type(request_id),request_id)
                     if session is not None and key in self.replies:
                         _,previous,cached = self.replies[key]
-                        if previous != action_id:
+                        if previous != identity:
                             return self.error(request_id,-32602,'Request ID already used for another action')
                         result = copy.deepcopy(cached)
                     else:
                         try:
-                            response = await self.action_runner(action_id)
+                            if variables:
+                                response = await self.action_runner(action_id,variables)
+                            else:
+                                response = await self.action_runner(action_id)
                         except Exception:
                             result = content({'error':'action_execution_uncertain',
                                 'instruction':'Do not retry automatically. Check the state and HA trace.'},True)
@@ -191,7 +205,7 @@ class Gateway:
                             if len(self.replies) >= 256:
                                 self.replies.pop(next(iter(self.replies)))
                             # Both the readable name and legacy alias identify this action.
-                            self.replies[key] = (self.clock()+120,action_id,copy.deepcopy(result))
+                            self.replies[key] = (self.clock()+120,identity,copy.deepcopy(result))
         else:
             return self.error(request_id,-32601,'Method not found')
         return {'jsonrpc':'2.0','id':request_id,'result':result}

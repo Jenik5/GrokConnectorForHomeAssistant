@@ -195,6 +195,26 @@ class MCPSessionTests(unittest.IsolatedAsyncioTestCase):
         return await self.view.post(self.request({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
             'params': {'name': 'action_'+name*32}}, session=session))
 
+    async def test_parameterized_http_call_is_deduplicated_and_keeps_values_out_of_logs(self):
+        self.gateway.policy=policy.Policy.from_dict({'actions':[{
+            'id':'a'*32,'name':'Bounded command','description':'Test',
+            'sequence':[{'action':'light.turn_on','target':{'entity_id':'light.example'},
+                         'data':{'effect':'{{ choice }}'}}],
+            'parameters':{'choice':{'type':'string','enum':['PRIVATE_CHOICE']}}}]})
+        async def run(identifier,variables=None):
+            self.executed.append((identifier,variables))
+        self.gateway.action_runner=run
+        session=await self.initialize()
+        message={'jsonrpc':'2.0','id':55,'method':'tools/call',
+            'params':{'name':'action_'+'a'*32,'arguments':{'choice':'PRIVATE_CHOICE'}}}
+        with self.assertLogs(diagnostics._LOGGER,level='INFO') as captured:
+            first=await self.view.post(self.request(message,session=session))
+            retry=await self.view.post(self.request(message,session=session))
+        self.assertEqual(first.text,retry.text)
+        self.assertNotIn('error',json.loads(first.text))
+        self.assertEqual(self.executed,[('a'*32,{'choice':'PRIVATE_CHOICE'})])
+        self.assertNotIn('PRIVATE_CHOICE','\n'.join(captured.output))
+
     async def test_script_response_crosses_http_and_retries_without_logging_payload(self):
         payload = {'success': False, 'code': 1, 'message': 'PRIVATE_SCRIPT_RESPONSE'}
         async def run(identifier):
